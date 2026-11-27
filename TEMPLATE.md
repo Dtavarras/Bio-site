@@ -41,7 +41,7 @@ The email in `contact.email` is never written into the page as plain text; it is
 | Module | Status |
 |---|---|
 | `hologram` | done: voxel 3D portrait in the hero. Make the data with `tools/hologram/make_hologram.py` (see the script header) |
-| `games` | done: Bench Triage, a diagnosis game fed by `site/games/bench-triage.json`. Adds a Games page, nav link and home card |
+| `games` | done: Bench Triage (`site/games/bench-triage.json`) and Phish Tank (`site/games/phish-tank.json`). Each game appears only if its file exists. Adds a Games page, nav link and home card |
 | `alerts` | planned: plain-English security alerts from the CISA KEV feed |
 
 ## Writing Bench Triage cases
@@ -74,3 +74,27 @@ A correct call made without a key test is a lucky guess: 60 points, no time bonu
 
 For another trade (mechanic, nurse, HVAC), the same file format works: the device is the car or patient,
 the tests are their checks.
+
+## Writing Phish Tank messages
+
+Each message in `site/games/phish-tank.json`:
+
+```json
+{
+  "id": "short-slug",
+  "kind": "email",
+  "from": "Display name",
+  "address": "sender@domain.com",
+  "subject": "Subject line",
+  "body": "Paragraphs separated by a blank line (\\n\\n).",
+  "links": [{ "text": "What the link says", "href": "Where it really goes" }],
+  "attachment": "file.htm",
+  "answer": "phish",
+  "flags": ["What to notice"],
+  "explain": "Why, and what to do instead."
+}
+```
+
+`kind` is `email`, `sms`, `popup` or `qr`. `address`, `subject`, `links` and `attachment` are optional.
+The set needs both phish and legit messages; aim for about one legit in three, and make some legit ones
+look suspicious at first glance. Use made-up brands only. Links are shown, never opened.

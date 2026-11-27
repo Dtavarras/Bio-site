@@ -60,9 +60,47 @@ function loadGame<T>(slug: string, schema: z.ZodType<T>): T | null {
   return result.data;
 }
 
+const messageSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.enum(['email', 'sms', 'popup', 'qr']),
+  from: z.string().min(1),
+  address: z.string().optional(),
+  subject: z.string().optional(),
+  body: z.string().min(1),
+  links: z.array(z.object({ text: z.string().min(1), href: z.string().min(1) })).default([]),
+  attachment: z.string().optional(),
+  answer: z.enum(['phish', 'legit']),
+  flags: z.array(z.string().min(1)).min(1),
+  explain: z.string().min(1),
+});
+
+export const phishTankSchema = z
+  .object({
+    title: z.string().min(1),
+    tagline: z.string().min(1),
+    intro: z.string().min(1),
+    perRound: z.number().int().positive().default(10),
+    seconds: z.number().int().min(5).max(120).default(25),
+    messages: z.array(messageSchema).min(2),
+  })
+  .superRefine((g, ctx) => {
+    const ids = new Set<string>();
+    for (const m of g.messages) {
+      if (ids.has(m.id)) ctx.addIssue({ code: 'custom', message: `duplicate message id "${m.id}"` });
+      ids.add(m.id);
+    }
+    const legit = g.messages.filter((m) => m.answer === 'legit').length;
+    if (legit === 0 || legit === g.messages.length) {
+      ctx.addIssue({ code: 'custom', message: 'needs both phish and legit messages, or the game is a coin with one side' });
+    }
+  });
+export type PhishTank = z.infer<typeof phishTankSchema>;
+
 export const benchTriage = site.modules.games ? loadGame('bench-triage', benchTriageSchema) : null;
+export const phishTank = site.modules.games ? loadGame('phish-tank', phishTankSchema) : null;
 
 /** Games that have content for this person, in display order. */
 export const games = [
   benchTriage && { slug: 'bench-triage', title: benchTriage.title, blurb: benchTriage.tagline },
+  phishTank && { slug: 'phish-tank', title: phishTank.title, blurb: phishTank.tagline },
 ].filter(Boolean) as { slug: string; title: string; blurb: string }[];
