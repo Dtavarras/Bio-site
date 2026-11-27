@@ -1,0 +1,6 @@
+How site/public/hologram/ was made (re-run with a new photo to update it):
+
+python3 tools/hologram/make_hologram.py <photo.jpg> site/public/hologram \
+  --crop 590,110,880 --cut 0.42 --erase 790,0,450,150 --res 88
+
+The original photo is not committed; only the 88x88 voxel data is.

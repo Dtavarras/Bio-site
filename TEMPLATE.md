@@ -40,6 +40,6 @@ The email in `contact.email` is never written into the page as plain text; it is
 
 | Module | Status |
 |---|---|
-| `hologram` | planned: depth-map 3D portrait in the hero |
+| `hologram` | done: voxel 3D portrait in the hero. Make the data with `tools/hologram/make_hologram.py` (see the script header) |
 | `games` | planned: scenario-engine games fed by JSON |
 | `alerts` | planned: plain-English security alerts from the CISA KEV feed |

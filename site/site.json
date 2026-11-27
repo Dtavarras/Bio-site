@@ -17,8 +17,14 @@
   "contact": {
     "email": "dtavarras@gmail.com",
     "links": [
-      { "label": "GitHub", "url": "https://github.com/Dtavarras" },
-      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/tavarras-davis-871526243" }
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Dtavarras"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/tavarras-davis-871526243"
+      }
     ]
   },
   "skills": [
@@ -34,17 +40,10 @@
   ],
   "experience": [
     {
-      "role": "Independent Repair Technician",
-      "org": "Self-employed",
+      "role": "Repair Technician",
+      "org": "Digital at Heart",
       "dates": "Present",
-      "summary": "Laptops, desktops, Macs, consoles and phones: diagnosis, repair, PC builds and refurbished resale."
-    },
-    {
-      "role": "Tech Advisor",
-      "org": "Conduent",
-      "where": "Remote",
-      "dates": "Present",
-      "summary": "Technical support, ticket management, cross-team troubleshooting."
+      "summary": "Laptops, desktops, Macs, consoles and phones: diagnosis, repair and PC builds."
     },
     {
       "role": "Logistics Account Executive",
@@ -61,16 +60,31 @@
     }
   ],
   "education": [
-    { "school": "Western Governors University", "program": "Cybersecurity", "status": "In progress" }
+    {
+      "school": "Western Governors University",
+      "program": "Cybersecurity",
+      "status": "In progress"
+    }
   ],
-  "certifications": ["CompTIA A+", "CompTIA Network+", "CompTIA Security+", "ITIL"],
+  "certifications": [
+    "CompTIA A+",
+    "CompTIA Network+",
+    "CompTIA Security+",
+    "ITIL"
+  ],
   "theme": {
     "accent": "#2563eb",
     "accentDark": "#60a5fa"
   },
   "modules": {
-    "hologram": false,
+    "hologram": true,
     "games": false,
     "alerts": false
+  },
+  "hologram": {
+    "color": "hologram/color.png",
+    "depth": "hologram/depth.png",
+    "tint": "#5ee7ff",
+    "depthScale": 0.6
   }
 }

@@ -1,13 +1,17 @@
 ---
 import { site, url } from '../lib/config';
 import EmailButton from './EmailButton.astro';
+import Hologram from './Hologram.astro';
 const { profile, contact } = site;
 ---
 <section class="hero">
-  <!-- Hologram module replaces this visual when site.modules.hologram is on. -->
-  <div class="hero-visual">
-    <img src={url(profile.photo)} alt={profile.photoAlt} width="168" height="168" />
-  </div>
+  {site.modules.hologram ? (
+    <Hologram />
+  ) : (
+    <div class="hero-visual">
+      <img src={url(profile.photo)} alt={profile.photoAlt} width="168" height="168" />
+    </div>
+  )}
   <div class="hero-text">
     <h1>{profile.name}</h1>
     <p class="tagline">{profile.tagline}</p>

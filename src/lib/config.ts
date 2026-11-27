@@ -47,6 +47,14 @@ export const siteSchema = z.object({
     .default([]),
   certifications: z.array(z.string()).default([]),
   theme: z.object({ accent: hex, accentDark: hex.optional() }),
+  hologram: z
+    .object({
+      color: z.string().default('hologram/color.png'),
+      depth: z.string().default('hologram/depth.png'),
+      tint: hex.default('#5ee7ff'),
+      depthScale: z.number().min(0).max(2).default(0.6),
+    })
+    .default({}),
   modules: z
     .object({
       hologram: z.boolean().default(false),
@@ -97,6 +105,14 @@ for (const p of projects) {
 }
 if (!existsSync(join(SITE_DIR, 'public', site.profile.photo))) {
   throw new Error(`[site config] profile.photo "${site.profile.photo}" not found in ${join(SITE_DIR, 'public')}`);
+}
+
+if (site.modules.hologram) {
+  for (const f of [site.hologram.color, site.hologram.depth]) {
+    if (!existsSync(join(SITE_DIR, 'public', f))) {
+      throw new Error(`[site config] hologram file "${f}" not found in ${join(SITE_DIR, 'public')} (run tools/hologram/make_hologram.py)`);
+    }
+  }
 }
 
 /** Join a site-relative path onto the deploy base, e.g. url('projects/') -> /Bio-site/projects/ */

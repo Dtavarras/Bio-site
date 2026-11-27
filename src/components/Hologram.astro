@@ -1,0 +1,193 @@
+---
+// Voxel hologram of the portrait. Data comes from tools/hologram/make_hologram.py.
+// Falls back to a tinted pixel image without WebGL; holds still for reduced motion.
+import { site, url } from '../lib/config';
+const h = site.hologram;
+const colorUrl = url(h.color);
+const depthUrl = url(h.depth);
+---
+<div class="holo" data-holo data-color={colorUrl} data-depth={depthUrl} data-tint={h.tint} data-depth-scale={h.depthScale}>
+  <img class="holo-fallback" src={colorUrl} alt={site.profile.photoAlt} width="80" height="80" />
+  <canvas class="holo-canvas" aria-hidden="true"></canvas>
+  <div class="holo-base" aria-hidden="true"></div>
+</div>
+
+<style define:vars={{ tint: h.tint }}>
+  .holo { position: relative; flex: 0 0 240px; width: 240px; height: 280px; border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--tint) 14%, #070b10) 0%, #070b10 70%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 18%, transparent); overflow: hidden; }
+  .holo-canvas { position: absolute; inset: 0 0 24px 0; width: 100%; height: calc(100% - 24px); opacity: 0; transition: opacity .8s; }
+  .holo.ready .holo-canvas { opacity: 1; }
+  .holo.ready .holo-fallback { display: none; }
+  .holo-fallback {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+    width: 200px; height: 200px; image-rendering: pixelated;
+    filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3) brightness(1.1);
+    opacity: .9;
+  }
+  .holo-base {
+    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    width: 150px; height: 22px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--tint) 70%, transparent) 0%, transparent 70%);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--tint) 50%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tint) 60%, transparent);
+  }
+  @media (max-width: 640px) {
+    .holo { flex-basis: auto; width: 210px; height: 245px; }
+    .holo-fallback { width: 170px; height: 170px; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-holo]');
+  if (root) start(root);
+
+  async function loadPixels(src: string, n?: number) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const w = n ?? img.naturalWidth;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = w;
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, w, w);
+    return { data: ctx.getImageData(0, 0, w, w).data, n: w };
+  }
+
+  async function start(root: HTMLElement) {
+    const canvas = root.querySelector('canvas')!;
+    const probe = document.createElement('canvas');
+    if (!probe.getContext('webgl2') && !probe.getContext('webgl')) return; // keep fallback
+
+    const THREE = await import('three');
+    const [col, dep] = await Promise.all([loadPixels(root.dataset.color!), loadPixels(root.dataset.depth!)]);
+    const n = col.n;
+    const depthScale = Number(root.dataset.depthScale ?? 0.6);
+
+    const pos: number[] = [], clr: number[] = [], alp: number[] = [], seed: number[] = [];
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const k = (j * n + i) * 4;
+        const a = col.data[k + 3] / 255;
+        if (a < 0.12) continue;
+        const d = dep.data[((Math.floor((j / n) * dep.n) * dep.n) + Math.floor((i / n) * dep.n)) * 4] / 255;
+        pos.push((i / (n - 1) - 0.5) * 2, -(j / (n - 1) - 0.5) * 2, (d - 0.5) * depthScale);
+        clr.push(col.data[k] / 255, col.data[k + 1] / 255, col.data[k + 2] / 255);
+        alp.push(a);
+        seed.push(Math.random());
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(clr, 3));
+    geo.setAttribute('alpha', new THREE.Float32BufferAttribute(alp, 1));
+    geo.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1));
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uSize: { value: 1 },
+      uTint: { value: new THREE.Color(root.dataset.tint ?? '#5ee7ff') },
+      uGlitch: { value: 0 },
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec3 color; attribute float alpha; attribute float seed;
+        uniform float uTime, uSize, uGlitch;
+        varying vec3 vColor; varying float vAlpha; varying float vY;
+        void main() {
+          vec3 p = position;
+          // horizontal glitch: a band of rows slides sideways for a moment
+          float band = step(abs(p.y - (fract(uTime * 0.37) * 2.4 - 1.2)), 0.06);
+          p.x += band * uGlitch * 0.08;
+          // gentle depth shimmer
+          p.z += sin(uTime * 2.0 + seed * 6.283) * 0.01;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = uSize / -mv.z;
+          vColor = color; vAlpha = alpha; vY = p.y;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uTint; uniform float uTime;
+        varying vec3 vColor; varying float vAlpha; varying float vY;
+        void main() {
+          float lum = dot(vColor, vec3(0.299, 0.587, 0.114));
+          float l = smoothstep(0.05, 0.95, lum);
+          vec3 holo = uTint * (0.12 + l * 1.5);
+          vec3 c = mix(holo, vColor * 1.25, 0.22);
+          float scan = 0.82 + 0.18 * sin(vY * 38.0 - uTime * 4.0);
+          float sweep = smoothstep(0.1, 0.0, abs(vY - (fract(uTime * 0.18) * 2.6 - 1.3))) * 0.6;
+          float flicker = 0.93 + 0.07 * sin(uTime * 37.0) * sin(uTime * 11.0);
+          gl_FragColor = vec4(c * (scan + sweep) * flicker, vAlpha * 0.9);
+        }`,
+    });
+
+    const scene = new THREE.Scene();
+    const points = new THREE.Points(geo, mat);
+    const group = new THREE.Group();
+    group.add(points);
+    scene.add(group);
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+    camera.position.set(0, 0, 4.4);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
+    renderer.setClearColor(0x000000, 0);
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(r.width, r.height, false);
+      camera.aspect = r.width / r.height;
+      camera.updateProjectionMatrix();
+      // point size so voxels nearly touch: grid spacing in pixels at distance ~camera.z
+      const pxPerUnit = (r.height * dpr) / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z);
+      uniforms.uSize.value = (2 / (n - 1)) * pxPerUnit * camera.position.z * 0.82;
+    };
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+
+    const target = { x: 0, y: 0 };
+    window.addEventListener('pointermove', (e) => {
+      target.x = (e.clientX / innerWidth - 0.5) * 2;
+      target.y = (e.clientY / innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !still) loop(); }).observe(root);
+
+    let glitchUntil = 0, running = false;
+    const t0 = performance.now();
+    function frame(now: number) {
+      const t = (now - t0) / 1000;
+      uniforms.uTime.value = t;
+      if (!still && Math.random() < 0.006) glitchUntil = t + 0.12;
+      uniforms.uGlitch.value = t < glitchUntil ? (Math.random() - 0.5) * 2 : 0;
+      const sway = still ? 0.25 : Math.sin(t * 0.45) * 0.35;
+      group.rotation.y += (sway + target.x * 0.35 - group.rotation.y) * 0.06;
+      group.rotation.x += (target.y * 0.18 - group.rotation.x) * 0.06;
+      group.position.y = still ? 0 : Math.sin(t * 1.1) * 0.04;
+      renderer.render(scene, camera);
+    }
+    function loop() {
+      if (running) return;
+      running = true;
+      const tick = (now: number) => {
+        if (!visible) { running = false; return; }
+        frame(now);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    if (still) { group.rotation.y = 0.25; frame(performance.now()); }
+    else loop();
+    root.classList.add('ready');
+  }
+</script>
