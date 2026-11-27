@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "ttb",
+    "title": "TTB — USB Service Toolkit",
+    "summary": "A PC and phone service toolkit that runs straight from a USB stick, with nothing installed on the customer's machine.",
+    "details": [
+      "Windows Vista to 11 (x86, x64, ARM64) with a full windowed app; macOS and Linux get a terminal menu for specs and maintenance.",
+      "Diagnose tools only look. Anything that changes the computer asks first, in plain words, and defaults to No.",
+      "Produces a plain-English customer summary and a printable technical report tied to the ticket number."
+    ],
+    "tags": ["Windows", "Diagnostics", "Tooling"],
+    "status": "v0.5 · private",
+    "featured": true,
+    "links": []
+  },
+  {
+    "slug": "the-wick",
+    "title": "The Wick",
+    "summary": "A dark fantasy idle RPG for mobile, built in Unity 6 with the core loop tuned before any monetization.",
+    "details": [
+      "Engine-free, deterministic game core with 352 automated tests.",
+      "A headless balance simulator plays the real game code to tune pacing and loot.",
+      "Android beta build."
+    ],
+    "tags": ["Unity", "C#", "Game design"],
+    "status": "Android beta · private",
+    "featured": true,
+    "links": []
+  },
+  {
+    "slug": "automation",
+    "title": "Python Automation Script",
+    "summary": "Automated file organization and email notifications using Python.",
+    "tags": ["Python", "Automation"],
+    "featured": false,
+    "links": [{ "label": "Source on GitHub", "url": "https://github.com/Dtavarras/automation" }]
+  },
+  {
+    "slug": "this-site",
+    "title": "This Website",
+    "summary": "A config-driven personal site engine: one template, a content folder per person, deployed free on GitHub Pages.",
+    "tags": ["Astro", "GitHub Actions", "Web"],
+    "featured": false,
+    "links": [{ "label": "Source on GitHub", "url": "https://github.com/Dtavarras/Bio-site" }]
+  }
+]

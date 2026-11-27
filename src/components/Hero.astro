@@ -1,0 +1,22 @@
+---
+import { site, url } from '../lib/config';
+import EmailButton from './EmailButton.astro';
+const { profile, contact } = site;
+---
+<section class="hero">
+  <!-- Hologram module replaces this visual when site.modules.hologram is on. -->
+  <div class="hero-visual">
+    <img src={url(profile.photo)} alt={profile.photoAlt} width="168" height="168" />
+  </div>
+  <div class="hero-text">
+    <h1>{profile.name}</h1>
+    <p class="tagline">{profile.tagline}</p>
+    <p class="about">{profile.about}</p>
+    <div class="buttons">
+      {contact.email && <EmailButton email={contact.email} primary />}
+      {contact.links.map((l) => (
+        <a class="btn" href={l.url} target="_blank" rel="noopener">{l.label}</a>
+      ))}
+    </div>
+  </div>
+</section>

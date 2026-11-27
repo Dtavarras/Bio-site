@@ -1,0 +1,45 @@
+# Personal site engine
+
+One codebase, one content folder per person. The engine (`src/`) never holds anyone's details; everything about a
+person lives in `site/`. The build checks that folder against a schema and stops with a plain message if anything is
+wrong, so a typo never ships a broken page.
+
+```
+site/                 <- the only folder you edit per person
+  site.json           name, bio, links, experience, colours, modules, deploy address
+  projects.json       project cards
+  public/             photo and any other files served as-is
+src/                  <- the engine: layouts, components, pages, modules
+.github/workflows/    build + deploy to GitHub Pages
+```
+
+## Set up a new person (about 30 minutes)
+
+1. Create their repo from this one (GitHub: **Use this template**, or copy the files without `site/`).
+2. Replace `site/site.json` and `site/projects.json` with theirs. Put their photo in `site/public/`.
+3. Set `deploy`:
+   - Pages project site (`https://<user>.github.io/<repo>/`): `"site": "https://<user>.github.io"`, `"base": "/<repo>"`
+   - User site (`<user>.github.io` repo) or custom domain: `"base": ""`
+4. Pick `theme.accent` (light mode) and `theme.accentDark` (dark mode). Check contrast on both.
+5. Turn modules on or off in `modules`.
+6. Test locally: `npm install`, then `npm run dev` and open the address it prints.
+7. In their repo: **Settings → Pages → Source: GitHub Actions**. Push to `main`. The workflow builds and deploys.
+
+Preview someone else's folder without swapping files: `SITE_DIR=clients/jane npm run dev`.
+
+## Fields
+
+`site.json`: see `src/lib/config.ts` (`siteSchema`) for every field, which ones are optional, and the rules.
+Required: `meta`, `deploy`, `profile` (name, tagline, about, photo, photoAlt), `theme.accent`.
+The email in `contact.email` is never written into the page as plain text; it is assembled when the visitor clicks.
+
+`projects.json`: a list of `{ slug, title, summary, details?, tags?, status?, featured?, links? }`.
+`featured: true` puts a project on the home page. Leave `links` empty for private projects.
+
+## Modules
+
+| Module | Status |
+|---|---|
+| `hologram` | planned: depth-map 3D portrait in the hero |
+| `games` | planned: scenario-engine games fed by JSON |
+| `alerts` | planned: plain-English security alerts from the CISA KEV feed |

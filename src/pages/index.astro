@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { site, projects, url } from '../lib/config';
+
+const featured = projects.filter((p) => p.featured);
+const shown = featured.length ? featured : projects.slice(0, 2);
+---
+<Base current="home">
+  <Hero />
+
+  {shown.length > 0 && (
+    <section class="card fade-up">
+      <div class="section-head">
+        <h2>Featured projects</h2>
+        <a href={url('projects/')}>All projects →</a>
+      </div>
+      <div class="project-grid">
+        {shown.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </section>
+  )}
+
+  {site.skills.length > 0 && (
+    <section class="card fade-up">
+      <h2>Skills & tools</h2>
+      <ul class="chips">{site.skills.map((s) => <li class="chip">{s}</li>)}</ul>
+    </section>
+  )}
+
+  {site.experience.length > 0 && (
+    <section class="card fade-up">
+      <h2>Experience</h2>
+      <div class="timeline">
+        {site.experience.map((x) => (
+          <div class="t-item">
+            <div class="t-head">
+              <span>{x.role} — {x.org}{x.where && ` (${x.where})`}</span>
+              <span class="t-dates">{x.dates}</span>
+            </div>
+            <div class="t-body">{x.summary}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {(site.certifications.length > 0 || site.education.length > 0) && (
+    <section class="card fade-up">
+      <h2>Certifications & education</h2>
+      {site.certifications.length > 0 && (
+        <ul class="chips">{site.certifications.map((c) => <li class="chip">{c}</li>)}</ul>
+      )}
+      {site.education.map((e) => (
+        <p class="muted">{e.program} — {e.school} · {e.status}</p>
+      ))}
+    </section>
+  )}
+</Base>

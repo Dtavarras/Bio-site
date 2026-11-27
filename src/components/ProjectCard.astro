@@ -1,0 +1,21 @@
+---
+import type { Project } from '../lib/config';
+interface Props { project: Project; showDetails?: boolean }
+const { project: p, showDetails = false } = Astro.props;
+---
+<article class="project" id={p.slug}>
+  {p.status && <span class="status">{p.status}</span>}
+  <h3>{p.title}</h3>
+  <p>{p.summary}</p>
+  {showDetails && p.details.length > 0 && (
+    <ul class="details">{p.details.map((d) => <li>{d}</li>)}</ul>
+  )}
+  {p.links.length > 0 && (
+    <div class="links">
+      {p.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+    </div>
+  )}
+  {p.tags.length > 0 && (
+    <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+  )}
+</article>

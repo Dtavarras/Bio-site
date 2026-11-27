@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../lib/config';
+
+const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+---
+<Base title="Projects" current="projects">
+  <section class="card">
+    <h2>Projects</h2>
+    <div class="project-grid">
+      {ordered.map((p) => <ProjectCard project={p} showDetails />)}
+    </div>
+  </section>
+</Base>

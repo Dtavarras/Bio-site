@@ -1,0 +1,20 @@
+---
+// Renders the email address only after a click, so it never appears as plain
+// text in the HTML that scrapers harvest. The address is split and base64'd.
+interface Props { email: string; label?: string; primary?: boolean }
+const { email, label = 'Email me', primary = false } = Astro.props;
+const [user, domain] = email.split('@');
+const enc = (s: string) => Buffer.from(s).toString('base64');
+---
+<button type="button" class:list={['btn', { primary }]} data-email data-u={enc(user)} data-d={enc(domain)}>
+  {label}
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-email]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const addr = `${atob(btn.dataset.u ?? '')}@${atob(btn.dataset.d ?? '')}`;
+      window.location.href = `mailto:${addr}`;
+    });
+  });
+</script>
