@@ -10,7 +10,8 @@
   "profile": {
     "name": "Tavarras Davis",
     "tagline": "IT & Repair Technician · Cybersecurity Student at WGU",
-    "about": "I fix laptops, desktops, Macs, consoles and phones, and I build the tools I wish I had on the bench. Before the bench I worked remote IT support, resolving 50+ tickets a day. I'm working toward a B.S. in Cybersecurity and Information Assurance at WGU and hold CompTIA A+, Network+, Security+, Project+ and ITIL."
+    "about": "I fix laptops, desktops, Macs, consoles and phones, and I build the tools I wish I had on the bench. Before the bench I worked remote IT support, resolving 50+ tickets a day. I'm working toward a B.S. in Cybersecurity and Information Assurance at WGU and hold CompTIA A+, Network+, Security+, Project+ and ITIL.",
+    "photoAlt": "Portrait of Tavarras Davis"
   },
   "contact": {
     "email": "dtavarras@gmail.com",
@@ -108,7 +109,7 @@
     "accentDark": "#60a5fa"
   },
   "modules": {
-    "hologram": false,
+    "hologram": true,
     "games": false,
     "alerts": false
   },

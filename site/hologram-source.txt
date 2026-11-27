@@ -1,6 +1,7 @@
-Hologram: waiting on new artwork.
+How site/public/hologram/ was made (re-run with a new photo to update it):
 
-When the new image is in site/public/ (e.g. avatar.png), run:
-  python3 tools/hologram/make_hologram.py site/public/avatar.png site/public/hologram --crop X,Y,SIZE --mask color --res 88
-then set modules.hologram to true in site.json.
-(--mask color for art on a flat background; --mask depth for a real photo.)
+python3 tools/hologram/make_hologram.py <photo> site/public/hologram \
+  --crop 290,0,1086 --mask color --res 88
+
+Add --toon 5 for a cel-shaded (cartoon) look. The original photo is not committed;
+only the 88x88 voxel data is.

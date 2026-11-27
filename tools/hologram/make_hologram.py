@@ -20,6 +20,7 @@ Usage:
 --mask   depth (default; real photos) or color (art on a flat background:
          removes everything connected to the border that matches the corner colour)
 --tol    colour distance for --mask color (default 40)
+--toon   N  cel-shade: flatten brightness into N bands and darken edges (cartoon look; try 5)
 """
 import argparse, os, sys, urllib.request
 import numpy as np
@@ -74,6 +75,7 @@ def main():
     ap.add_argument('--erase', action='append', default=[])
     ap.add_argument('--mask', choices=['depth', 'color'], default='depth')
     ap.add_argument('--tol', type=float, default=40)
+    ap.add_argument('--toon', type=int, default=0)
     a = ap.parse_args()
 
     x, y, s = map(int, a.crop.split(','))
@@ -120,7 +122,18 @@ def main():
         rgb = np.clip(rgb * (lum_out / (lum + 1))[..., None], 0, 255)
 
     n = a.res
-    color = Image.fromarray(rgb.astype(np.uint8)).resize((n, n), Image.BOX)
+    color = Image.fromarray(rgb.astype(np.uint8))
+    if a.toon > 1:
+        # Cel-shade at 4x the grid size (smoothed first), then shrink, so bands stay clean.
+        big = color.resize((n * 4, n * 4), Image.BOX).filter(ImageFilter.MedianFilter(5))
+        c = np.asarray(big, dtype=np.float32)
+        lum_c = c.mean(axis=2) + 1
+        bands = np.round(lum_c / 255 * (a.toon - 1)) / (a.toon - 1) * 255 + 1
+        c = c * (bands / lum_c)[..., None]
+        edges = np.asarray(big.convert('L').filter(ImageFilter.FIND_EDGES), dtype=np.float32)
+        c *= (1 - np.clip((edges - 30) / 60, 0, 0.8))[..., None]
+        color = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8))
+    color = color.resize((n, n), Image.BOX)
     alpha = m.resize((n, n), Image.BOX)
     color.putalpha(alpha)
     os.makedirs(a.out_dir, exist_ok=True)
