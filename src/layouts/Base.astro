@@ -33,7 +33,7 @@ const accentDark = site.theme.accentDark ?? site.theme.accent;
     <meta property="og:description" content={pageDesc} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(url(site.profile.photo), Astro.site).href} />
+    {site.profile.photo && <meta property="og:image" content={new URL(url(site.profile.photo), Astro.site).href} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />

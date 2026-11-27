@@ -23,8 +23,8 @@ export const siteSchema = z.object({
     name: z.string().min(1),
     tagline: z.string().min(1),
     about: z.string().min(1),
-    photo: z.string().min(1),
-    photoAlt: z.string().min(1),
+    photo: z.string().min(1).optional(),
+    photoAlt: z.string().min(1).optional(),
   }),
   contact: z.object({
     email: z.string().email().optional(),
@@ -103,7 +103,7 @@ for (const p of projects) {
   if (slugs.has(p.slug)) throw new Error(`[site config] duplicate project slug "${p.slug}"`);
   slugs.add(p.slug);
 }
-if (!existsSync(join(SITE_DIR, 'public', site.profile.photo))) {
+if (site.profile.photo && !existsSync(join(SITE_DIR, 'public', site.profile.photo))) {
   throw new Error(`[site config] profile.photo "${site.profile.photo}" not found in ${join(SITE_DIR, 'public')}`);
 }
 

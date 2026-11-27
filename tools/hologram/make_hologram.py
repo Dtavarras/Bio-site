@@ -17,11 +17,14 @@ Usage:
 --res    voxel grid size (112 = 12,544 points; keep <= 160 for phones)
 --cut    depth threshold 0..1 for removing the background (raise if room shows)
 --erase  x,y,w,h rectangle in photo pixels to force-remove (repeatable)
+--mask   depth (default; real photos) or color (art on a flat background:
+         removes everything connected to the border that matches the corner colour)
+--tol    colour distance for --mask color (default 40)
 """
 import argparse, os, sys, urllib.request
 import numpy as np
 import onnxruntime as ort
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 MODEL_URL = 'https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx'
 CACHE = os.path.expanduser('~/.cache/site-hologram/midas-small.onnx')
@@ -45,6 +48,22 @@ def estimate_depth(img):
     return Image.fromarray((d * 255).astype(np.uint8)).resize(img.size, Image.BICUBIC)
 
 
+def color_mask(img, tol):
+    """1 = subject, 0 = background connected to the image border."""
+    small = img.resize((256, 256), Image.BOX)
+    a = np.asarray(small, dtype=np.float32)
+    # Background colour = median of the top row (portraits usually touch the bottom edge).
+    bg = np.median(a[1], axis=0)
+    near = (np.linalg.norm(a - bg, axis=2) < tol).astype(np.uint8) * 255
+    fill = Image.fromarray(near).copy()  # copy: floodfill can't write to an array-backed image
+    for xy in [(x, 0) for x in range(0, 256, 8)] + [(x, 255) for x in range(0, 256, 8)] + \
+              [(0, y) for y in range(0, 256, 8)] + [(255, y) for y in range(0, 256, 8)]:
+        if fill.getpixel(xy) == 255:
+            ImageDraw.floodfill(fill, xy, 128)
+    m = (np.asarray(fill) != 128).astype(np.float32)
+    return np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize(img.size, Image.BILINEAR), dtype=np.float32) / 255
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('photo')
@@ -53,6 +72,8 @@ def main():
     ap.add_argument('--res', type=int, default=112)
     ap.add_argument('--cut', type=float, default=0.38)
     ap.add_argument('--erase', action='append', default=[])
+    ap.add_argument('--mask', choices=['depth', 'color'], default='depth')
+    ap.add_argument('--tol', type=float, default=40)
     a = ap.parse_args()
 
     x, y, s = map(int, a.crop.split(','))
@@ -61,7 +82,10 @@ def main():
     depth = np.asarray(estimate_depth(crop), dtype=np.float32) / 255.0
 
     # Subject mask: near pixels, soft edge, minus forced erase rectangles.
-    mask = np.clip((depth - a.cut) / 0.08, 0, 1)
+    if a.mask == 'color':
+        mask = color_mask(crop, a.tol)
+    else:
+        mask = np.clip((depth - a.cut) / 0.08, 0, 1)
     for r in a.erase:
         ex, ey, ew, eh = map(int, r.split(','))
         ex, ey = ex - x, ey - y
@@ -74,7 +98,7 @@ def main():
 
     # Near-white pixels inside the mask are almost always wall showing through hair.
     raw_lum = np.asarray(crop, dtype=np.float32).mean(axis=2)
-    wall = np.clip((raw_lum - 200) / 30, 0, 1)
+    wall = np.clip((raw_lum - 200) / 30, 0, 1) if a.mask == 'depth' else 0
     m = Image.fromarray((np.asarray(m, dtype=np.float32) * (1 - wall)).astype(np.uint8))
 
     # Depth only matters inside the subject; rescale it there to use the full range.

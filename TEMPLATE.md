@@ -30,7 +30,7 @@ Preview someone else's folder without swapping files: `SITE_DIR=clients/jane npm
 ## Fields
 
 `site.json`: see `src/lib/config.ts` (`siteSchema`) for every field, which ones are optional, and the rules.
-Required: `meta`, `deploy`, `profile` (name, tagline, about, photo, photoAlt), `theme.accent`.
+Required: `meta`, `deploy`, `profile` (name, tagline, about), `theme.accent`. `profile.photo` is optional.
 The email in `contact.email` is never written into the page as plain text; it is assembled when the visitor clicks.
 
 `projects.json`: a list of `{ slug, title, summary, details?, tags?, status?, featured?, links? }`.

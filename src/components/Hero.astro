@@ -7,11 +7,11 @@ const { profile, contact } = site;
 <section class="hero">
   {site.modules.hologram ? (
     <Hologram />
-  ) : (
+  ) : profile.photo ? (
     <div class="hero-visual">
-      <img src={url(profile.photo)} alt={profile.photoAlt} width="168" height="168" />
+      <img src={url(profile.photo)} alt={profile.photoAlt ?? profile.name} width="168" height="168" />
     </div>
-  )}
+  ) : null}
   <div class="hero-text">
     <h1>{profile.name}</h1>
     <p class="tagline">{profile.tagline}</p>
