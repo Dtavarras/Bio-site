@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { site, projects, url } from '../lib/config';
+import { games } from '../lib/games';
 
 const featured = projects.filter((p) => p.featured);
 const shown = featured.length ? featured : projects.slice(0, 2);
@@ -19,6 +20,16 @@ const shown = featured.length ? featured : projects.slice(0, 2);
       <div class="project-grid">
         {shown.map((p) => <ProjectCard project={p} />)}
       </div>
+    </section>
+  )}
+
+  {games.length > 0 && (
+    <section class="card fade-up play-card">
+      <div>
+        <h2>Play: {games[0].title}</h2>
+        <p class="muted">{games[0].blurb}</p>
+      </div>
+      <a class="btn primary" href={url(`games/${games[0].slug}/`)}>Start a shift →</a>
     </section>
   )}
 
@@ -58,3 +69,9 @@ const shown = featured.length ? featured : projects.slice(0, 2);
     </section>
   )}
 </Base>
+
+<style>
+  .play-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .play-card h2 { margin-bottom: 4px; }
+  .play-card p { margin: 0; }
+</style>

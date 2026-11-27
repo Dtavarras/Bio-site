@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site, url } from '../lib/config';
+import { games } from '../lib/games';
 
 interface Props {
   title?: string;
@@ -16,8 +17,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const nav = [
   { key: 'home', label: 'Home', href: url('') },
   { key: 'projects', label: 'Projects', href: url('projects/') },
-  // Modules add themselves here once their pages exist:
-  // ...(site.modules.games ? [{ key: 'games', label: 'Games', href: url('games/') }] : []),
+  ...(games.length ? [{ key: 'games', label: 'Games', href: url('games/') }] : []),
 ];
 const accentDark = site.theme.accentDark ?? site.theme.accent;
 ---

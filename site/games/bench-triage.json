@@ -1,0 +1,218 @@
+{
+  "title": "Bench Triage",
+  "tagline": "Real repair cases. Limited bench time. Make the call.",
+  "intro": "Each case is a device on your bench with the customer's complaint. Running a test costs bench time. Find the cause, make the call, and see what really happened. Cases are based on real repair jobs, with customer details removed.",
+  "casesPerShift": 5,
+  "cases": [
+    {
+      "id": "iphone-restore-19",
+      "device": "iPhone 12 Pro",
+      "category": "Phone",
+      "intake": "Stuck in Recovery Mode. Every restore fails at about 19%.",
+      "clock": 45,
+      "tests": [
+        { "id": "cable", "label": "Swap cable, port and computer", "minutes": 5, "result": "Same failure at about 19% on a second computer with a known-good cable." },
+        { "id": "dfu", "label": "Try a DFU restore instead", "minutes": 10, "result": "Fails at the same point. Not a software-only problem." },
+        { "id": "inspect", "label": "Open it and inspect for damage", "minutes": 10, "result": "No liquid indicators tripped, no obvious board damage. Flex cables look intact." },
+        { "id": "flex", "label": "Disconnect the earpiece/speaker flex, then restore", "minutes": 10, "key": true, "result": "The restore completes with the flex disconnected." }
+      ],
+      "diagnoses": [
+        { "label": "Faulty earpiece/speaker flex", "correct": true },
+        { "label": "NAND failure on the logic board" },
+        { "label": "Corrupted iOS firmware" },
+        { "label": "Bad charging port" }
+      ],
+      "debrief": "The earpiece/speaker flex was the root cause. A replacement flex fixed the restore for good. One catch from the real job: Face ID stopped working after the swap, so check Face ID before you open the phone and set expectations with the customer.",
+      "lesson": "On an iPhone that won't restore or won't charge, disconnecting the earpiece flex is a five-minute test. Do it before you blame the board."
+    },
+    {
+      "id": "iphone-no-charge",
+      "device": "iPhone 14 Pro Max",
+      "category": "Phone",
+      "intake": "Won't charge on any cable.",
+      "clock": 40,
+      "tests": [
+        { "id": "port", "label": "Clean the port; try a known-good cable and charger", "minutes": 5, "result": "Still not charging." },
+        { "id": "meter", "label": "Watch a USB power meter while it charges", "minutes": 3, "key": true, "result": "The meter keeps resetting. Something on the phone is dragging the line down." },
+        { "id": "battery", "label": "Swap in a known-good battery", "minutes": 20, "result": "No change. The meter still resets." },
+        { "id": "flex", "label": "Disconnect the earpiece/proximity flex, then charge", "minutes": 8, "key": true, "result": "The meter stops resetting and the phone charges normally." }
+      ],
+      "diagnoses": [
+        { "label": "Shorted earpiece/proximity flex", "correct": true },
+        { "label": "Dead battery" },
+        { "label": "Charging port or charge IC fault" },
+        { "label": "Customer's charger is bad" }
+      ],
+      "debrief": "The earpiece/proximity flex was shorted. A replacement flex fixed charging.",
+      "lesson": "A resetting USB meter means a short. Unplug flex cables one at a time, cheapest parts first, before you suspect the board."
+    },
+    {
+      "id": "xbox-disc-stall",
+      "device": "Xbox One X",
+      "category": "Console",
+      "intake": "Disc install stalls at 9 GB with error 0x87e00065.",
+      "clock": 40,
+      "tests": [
+        { "id": "storage", "label": "Clear persistent storage and restart", "minutes": 5, "result": "Stalls at the same point." },
+        { "id": "clean", "label": "Inspect and clean the disc", "minutes": 3, "result": "Light scratches, nothing obvious." },
+        { "id": "second-disc", "label": "Install a different game disc", "minutes": 15, "key": true, "result": "The second game installs well past 9 GB without stalling." },
+        { "id": "drive", "label": "Swap in a replacement optical drive", "minutes": 35, "result": "Same stall at 9 GB with the new drive. That was a part and half an hour you didn't need to spend." }
+      ],
+      "diagnoses": [
+        { "label": "Bad disc", "correct": true },
+        { "label": "Failing optical drive" },
+        { "label": "Failing internal hard drive" },
+        { "label": "Network or update problem" }
+      ],
+      "debrief": "The disc was bad, not the drive. A second disc installed past the point where the first one always stalled.",
+      "lesson": "Test with a second known-good disc before you order a drive. One cheap data point beats a parts swap."
+    },
+    {
+      "id": "ps4-su41350",
+      "device": "PS4 with a new hard drive",
+      "category": "Console",
+      "intake": "Safe Mode reinstall from USB fails with SU-41350-3.",
+      "clock": 25,
+      "tests": [
+        { "id": "format", "label": "Check the USB stick's format", "minutes": 3, "result": "exFAT. That's fine." },
+        { "id": "folders", "label": "Check the folder structure", "minutes": 3, "result": "PS4 > UPDATE, spelled correctly." },
+        { "id": "name", "label": "Read the file name character by character", "minutes": 2, "key": true, "result": "It's \"PS4UPDATE .PUP\". There's a space before .PUP." },
+        { "id": "which", "label": "Check which update file was downloaded", "minutes": 3, "key": true, "result": "It's the regular system update. A blank new hard drive needs the full reinstallation file." },
+        { "id": "drive", "label": "Swap in another new hard drive", "minutes": 15, "result": "Same SU-41350-3." }
+      ],
+      "diagnoses": [
+        { "label": "Wrong file: space in the file name, and a new drive needs the full reinstall file", "correct": true },
+        { "label": "The new hard drive is defective" },
+        { "label": "The PS4's USB port is bad" },
+        { "label": "Corrupted firmware on the board" }
+      ],
+      "debrief": "Two file problems: a space in the file name, and the wrong file for a blank drive. With the full reinstallation file named PS4UPDATE.PUP, the reinstall ran.",
+      "lesson": "Read the error literally before touching hardware. This code is about the update file, so check the file first."
+    },
+    {
+      "id": "clone-0xc0000001",
+      "device": "Ryzen desktop, HDD cloned to NVMe SSD",
+      "category": "Desktop",
+      "intake": "After an HDD-to-SSD clone, Windows won't boot: 0xc0000001.",
+      "clock": 60,
+      "tests": [
+        { "id": "health", "label": "Check the SSD's health", "minutes": 5, "result": "Healthy, no errors." },
+        { "id": "bios", "label": "Check BIOS boot mode and drive detection", "minutes": 5, "result": "UEFI, and the NVMe drive is detected. Looks right." },
+        { "id": "repair", "label": "Run Startup Repair", "minutes": 15, "result": "\"Startup Repair couldn't repair your PC.\"" },
+        { "id": "reclone", "label": "Clone the drive again", "minutes": 40, "result": "Same 0xc0000001." },
+        { "id": "registry", "label": "Load the offline registry; check the NVMe driver's service keys", "minutes": 10, "key": true, "result": "The stornvme service has a StartOverride key that keeps the NVMe driver from loading at boot." }
+      ],
+      "diagnoses": [
+        { "label": "StartOverride key blocking the NVMe driver", "correct": true },
+        { "label": "Defective SSD" },
+        { "label": "Bad clone" },
+        { "label": "Wrong BIOS boot order" }
+      ],
+      "debrief": "Removing the StartOverride key under stornvme let Windows load its NVMe driver, and the clone booted.",
+      "lesson": "A clone that copies fine but won't boot is usually a boot-driver problem, not the drive. Moving from SATA to NVMe means Windows has to load its NVMe driver at boot."
+    },
+    {
+      "id": "no-image-gaming",
+      "device": "Gaming desktop, Ryzen 5 5500",
+      "category": "Desktop",
+      "intake": "Loses the picture while gaming. Now no picture at all.",
+      "clock": 40,
+      "tests": [
+        { "id": "monitor", "label": "Try another cable, port and monitor", "minutes": 5, "result": "Still no image, even at boot." },
+        { "id": "reseat", "label": "Reseat the graphics card and its power cables", "minutes": 8, "result": "No change." },
+        { "id": "ram", "label": "Reseat the RAM; try one stick", "minutes": 10, "result": "No change." },
+        { "id": "testcard", "label": "Install a known-good test card", "minutes": 10, "key": true, "result": "Picture at boot right away." }
+      ],
+      "diagnoses": [
+        { "label": "Dead graphics card", "correct": true },
+        { "label": "Bad RAM" },
+        { "label": "Bad motherboard" },
+        { "label": "Bad monitor" }
+      ],
+      "debrief": "The graphics card was dead. A cheap test card gave a picture immediately. The Ryzen 5 5500 has no integrated graphics, so there was no onboard video to fall back on. Next step: quote a new card plus labor.",
+      "lesson": "Keep a cheap known-good test GPU on the bench. On CPUs without integrated graphics it's the fastest way to split GPU from board."
+    },
+    {
+      "id": "sff-no-power",
+      "device": "Small office desktop (mini PC)",
+      "category": "Desktop",
+      "intake": "No power. Nothing at all.",
+      "clock": 40,
+      "tests": [
+        { "id": "adapter", "label": "Measure the power adapter's output", "minutes": 5, "result": "Adapter output is good." },
+        { "id": "minimum", "label": "Strip to minimum: board, CPU, one stick of RAM", "minutes": 20, "key": true, "result": "Still completely dead. No lights, no fan." },
+        { "id": "price", "label": "Price a replacement motherboard", "minutes": 5, "key": true, "result": "The board alone costs more than a whole new unit of the same model." }
+      ],
+      "diagnoses": [
+        { "label": "Dead board: recommend a replacement unit, not a board", "correct": true },
+        { "label": "Replace the motherboard" },
+        { "label": "Replace the power adapter" },
+        { "label": "Replace the RAM" }
+      ],
+      "debrief": "The board was dead, and replacing it would have cost more than a new unit. The right fix was a recommendation, not a repair.",
+      "lesson": "A repair isn't done until you've done the math. When the part costs more than the device, tell the customer that."
+    },
+    {
+      "id": "warranty-crashes",
+      "device": "Acer desktop (warranty return)",
+      "category": "Desktop",
+      "intake": "Still crashing after the shop installed an SSD on the last visit.",
+      "clock": 60,
+      "tests": [
+        { "id": "dumps", "label": "Read the minidumps", "minutes": 10, "key": true, "result": "Almost every dump blames ntoskrnl.exe. That's generic and points more at hardware or memory than at one driver." },
+        { "id": "ssd", "label": "Check the SSD the shop installed", "minutes": 10, "result": "Healthy, firmware current." },
+        { "id": "records", "label": "Compare the installed RAM with the job history", "minutes": 5, "key": true, "result": "Two different sticks: the original and one the shop added on an earlier visit. Speeds and timings don't match." },
+        { "id": "memtest", "label": "Run one pass of a memory test", "minutes": 30, "result": "One clean pass. That doesn't clear mismatched sticks." }
+      ],
+      "diagnoses": [
+        { "label": "Mismatched RAM: replace both sticks with a matched pair", "correct": true },
+        { "label": "The SSD install went wrong" },
+        { "label": "Windows corruption" },
+        { "label": "Failing power supply" }
+      ],
+      "debrief": "The RAM didn't match, because of an earlier shop upgrade. Both sticks were replaced with a matched pair.",
+      "lesson": "On a warranty return, start with what changed last visit. And one passing memory test doesn't clear mismatched sticks."
+    },
+    {
+      "id": "buyback",
+      "device": "Used SSD and 2x16 GB DDR4 (buyback)",
+      "category": "Parts",
+      "intake": "A seller wants the shop to buy these parts. Test before buying.",
+      "clock": 40,
+      "tests": [
+        { "id": "ram", "label": "Boot the RAM in a known-good system", "minutes": 10, "key": true, "result": "Won't boot in any slot or configuration." },
+        { "id": "ssd", "label": "Attach the SSD to a known-good bench system", "minutes": 15, "key": true, "result": "The system hangs and power-cycles with the SSD attached, and runs fine without it." },
+        { "id": "look", "label": "Inspect the parts", "minutes": 3, "result": "Clean, no visible damage. Looks don't prove anything." }
+      ],
+      "diagnoses": [
+        { "label": "Pass on the RAM and the SSD", "correct": true },
+        { "label": "Buy everything" },
+        { "label": "Buy the SSD, pass on the RAM" },
+        { "label": "Buy the RAM, pass on the SSD" }
+      ],
+      "debrief": "The RAM failed outright, and the SSD made a known-good system hang. Both were a pass.",
+      "lesson": "Test parts in your own known-good system, never the seller's. A part that destabilizes a good system is a no."
+    },
+    {
+      "id": "mbp-2011",
+      "device": "MacBook Pro 15\" (Early 2011)",
+      "category": "Mac",
+      "intake": "Customer thinks the graphics chip died. Powers on, no picture.",
+      "clock": 40,
+      "tests": [
+        { "id": "power", "label": "Power on: listen for the chime, check fans and LED", "minutes": 2, "result": "Chime, fans and LED are all normal." },
+        { "id": "external", "label": "Try an external display", "minutes": 5, "result": "Nothing on the external display either." },
+        { "id": "input", "label": "Test the keyboard, trackpad and an external keyboard", "minutes": 5, "key": true, "result": "No response from the built-in keyboard, the trackpad, or an external keyboard." },
+        { "id": "pram", "label": "Reset NVRAM/PRAM and SMC", "minutes": 8, "result": "No change." }
+      ],
+      "diagnoses": [
+        { "label": "Logic board failure, beyond just the GPU", "correct": true },
+        { "label": "GPU failure only" },
+        { "label": "Bad display panel" },
+        { "label": "Bad keyboard and trackpad cable" }
+      ],
+      "debrief": "No picture plus no input of any kind, even from an external keyboard, points at the whole logic board, not just the GPU. The quote was a replacement logic board.",
+      "lesson": "Count everything that's dead, not just the symptom the customer named. When the dead list is longer than one part, look one level up."
+    }
+  ]
+}

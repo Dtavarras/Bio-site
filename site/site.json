@@ -110,7 +110,7 @@
   },
   "modules": {
     "hologram": true,
-    "games": false,
+    "games": true,
     "alerts": false
   },
   "hologram": {

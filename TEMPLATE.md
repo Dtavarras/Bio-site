@@ -41,5 +41,36 @@ The email in `contact.email` is never written into the page as plain text; it is
 | Module | Status |
 |---|---|
 | `hologram` | done: voxel 3D portrait in the hero. Make the data with `tools/hologram/make_hologram.py` (see the script header) |
-| `games` | planned: scenario-engine games fed by JSON |
+| `games` | done: Bench Triage, a diagnosis game fed by `site/games/bench-triage.json`. Adds a Games page, nav link and home card |
 | `alerts` | planned: plain-English security alerts from the CISA KEV feed |
+
+## Writing Bench Triage cases
+
+Each case in `site/games/bench-triage.json` is one device on the bench. The build rejects a case that breaks a rule.
+
+```json
+{
+  "id": "short-slug",
+  "device": "iPhone 14 Pro Max",
+  "category": "Phone",
+  "intake": "What the customer says is wrong.",
+  "clock": 40,
+  "tests": [
+    { "id": "meter", "label": "What the tech does", "minutes": 3, "key": true, "result": "What they find." }
+  ],
+  "diagnoses": [ { "label": "The real cause", "correct": true }, { "label": "A believable wrong answer" } ],
+  "debrief": "What actually happened.",
+  "lesson": "The one-line habit that solves the next one faster."
+}
+```
+
+Rules: exactly one correct diagnosis; at least one `key` test (the test that proves the cause);
+the key tests must fit inside `clock`. Make wrong answers believable and put a tempting slow test
+(a parts swap) in the list, because the game is about choosing the cheapest test that proves the cause.
+Never use customer names, computer names or serial numbers.
+
+Scoring: correct call 100 points, plus up to 50 for bench time left, but only if a key test was run.
+A correct call made without a key test is a lucky guess: 60 points, no time bonus.
+
+For another trade (mechanic, nurse, HVAC), the same file format works: the device is the car or patient,
+the tests are their checks.

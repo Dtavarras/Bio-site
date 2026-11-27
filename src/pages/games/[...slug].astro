@@ -1,0 +1,53 @@
+---
+// /games/ hub plus one page per game. Builds nothing when modules.games is off.
+import Base from '../../layouts/Base.astro';
+import BenchTriage from '../../components/games/BenchTriage.astro';
+import { site, url } from '../../lib/config';
+import { games, benchTriage } from '../../lib/games';
+
+export function getStaticPaths() {
+  if (!site.modules.games || games.length === 0) return [];
+  return [{ params: { slug: undefined } }, ...games.map((g) => ({ params: { slug: g.slug } }))];
+}
+
+const { slug } = Astro.params;
+const planned = [
+  { title: 'Phish Tank', blurb: 'Real or scam? Sort emails, texts and links against the clock.' },
+  { title: 'Flip or Flop', blurb: 'Bid on auction lots, find what the photos hid, and see your real margin.' },
+];
+---
+{slug === 'bench-triage' && benchTriage ? (
+  <Base title={benchTriage.title} description={benchTriage.tagline} current="games">
+    <BenchTriage game={benchTriage} />
+  </Base>
+) : (
+  <Base title="Games" description="Games built from real repair and security work." current="games">
+    <section class="card">
+      <h2>Games</h2>
+      <p class="muted">Built from real bench work. You won't find these anywhere else.</p>
+      <div class="project-grid">
+        {games.map((g) => (
+          <a class="project game-card" href={url(`games/${g.slug}/`)}>
+            <span class="status">Play now</span>
+            <h3>{g.title}</h3>
+            <p>{g.blurb}</p>
+          </a>
+        ))}
+        {planned.map((g) => (
+          <div class="project game-card soon">
+            <span class="status">Coming soon</span>
+            <h3>{g.title}</h3>
+            <p>{g.blurb}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .game-card { text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+  a.game-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .game-card.soon { opacity: .6; }
+  .game-card.soon .status { color: var(--muted); }
+</style>
