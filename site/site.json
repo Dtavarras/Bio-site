@@ -111,12 +111,17 @@
   "modules": {
     "hologram": true,
     "games": true,
-    "alerts": false
+    "alerts": true
   },
   "hologram": {
     "color": "hologram/color.png",
     "depth": "hologram/depth.png",
     "tint": "#5ee7ff",
     "depthScale": 0.6
+  },
+  "alerts": {
+    "homeDays": 365,
+    "workDays": 60,
+    "max": 40
   }
 }

@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "fetch-alerts": "node scripts/fetch-alerts.mjs"
   },
   "repository": {
     "type": "git",

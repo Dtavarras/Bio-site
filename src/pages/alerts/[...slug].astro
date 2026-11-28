@@ -1,0 +1,102 @@
+---
+// /alerts/ : plain-English security alerts. Builds nothing when modules.alerts is off.
+import Base from '../../layouts/Base.astro';
+import AlertCard from '../../components/alerts/AlertCard.astro';
+import { site } from '../../lib/config';
+import { alerts } from '../../lib/alerts';
+
+export function getStaticPaths() {
+  return site.modules.alerts ? [{ params: { slug: undefined } }] : [];
+}
+
+const a = alerts!;
+const groups = [...new Set(a.home.map((x) => x.group))].map((g) => ({ g, n: a.home.filter((x) => x.group === g).length }));
+const released = new Date(`${a.released}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Security alerts" description="Flaws attackers are using right now, in plain English, with exact steps to fix them." current="alerts">
+  <section class="card al-intro">
+    <p class="al-kicker">Security alerts</p>
+    <h1>Flaws attackers are using right now, in plain English</h1>
+    <p class="muted">
+      These come from CISA's Known Exploited Vulnerabilities catalog: real attacks, not theoretical bugs.
+      Each one is translated into what it means and exactly what to do.
+    </p>
+    <p class="al-updated">Catalog updated {released} · {a.total.toLocaleString('en-US')} flaws tracked · this page refreshes daily</p>
+  </section>
+
+  <section class="card" data-alerts>
+    <div class="al-tabs" role="tablist">
+      <button class="al-tab" role="tab" type="button" aria-selected="true" data-tab="home">Everyone ({a.home.length})</button>
+      <button class="al-tab" role="tab" type="button" aria-selected="false" data-tab="work">IT & business ({a.work.length})</button>
+    </div>
+
+    <div data-panel="home">
+      <p class="muted al-scope">Phones, computers, browsers, routers and home gear, from the last {Math.round(a.cfg.homeDays / 30)} months. Newest first.</p>
+      <div class="al-filters" data-filters>
+        <button type="button" class="al-chip" aria-pressed="true" data-filter="all">All</button>
+        {groups.map(({ g, n }) => <button type="button" class="al-chip" aria-pressed="false" data-filter={g}>{g} ({n})</button>)}
+      </div>
+      <div class="al-list">
+        {a.home.map((x) => <AlertCard alert={x} />)}
+        {a.home.length === 0 && <p class="muted">Nothing for home devices in this window. Good news, for once.</p>}
+      </div>
+    </div>
+
+    <div data-panel="work">
+      <p class="muted al-scope">Servers, VPNs, firewalls and business software, from the last {a.cfg.workDays} days. Newest first.</p>
+      <div class="al-list">
+        {a.work.map((x) => <AlertCard alert={x} />)}
+      </div>
+    </div>
+
+    <p class="muted al-source">
+      Source: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV catalog</a> (public domain).
+      The plain-English summaries are written by rules on this site, not by CISA. For exact affected versions, check the
+      vendor advisory linked from each CVE.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .al-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .al-intro h1 { margin: 4px 0 8px; font-size: clamp(24px, 4vw, 32px); letter-spacing: -0.02em; line-height: 1.2; }
+  .al-updated { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .al-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; flex-wrap: wrap; }
+  .al-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; font: inherit; font-weight: 600;
+    color: var(--muted); cursor: pointer; margin-bottom: -1px; }
+  .al-tab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); }
+  .al-scope { margin-top: 0; }
+  .al-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .al-chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .al-chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .al-list { display: flex; flex-direction: column; gap: 12px; }
+  .al-source { margin: 18px 0 0; font-size: 13px; }
+  /* Without JS both panels show; with JS only the selected one does. */
+  :global(.js) [data-panel='work'] { display: none; }
+  :global(.js) [data-alerts].show-work [data-panel='work'] { display: block; }
+  :global(.js) [data-alerts].show-work [data-panel='home'] { display: none; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-alerts]');
+  if (root) {
+    root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab) =>
+      tab.addEventListener('click', () => {
+        const work = tab.dataset.tab === 'work';
+        root.classList.toggle('show-work', work);
+        root.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      }),
+    );
+    const chips = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter!;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        root.querySelectorAll<HTMLElement>('[data-panel="home"] .al-card').forEach((card) => {
+          card.hidden = f !== 'all' && card.dataset.group !== f;
+        });
+      }),
+    );
+  }
+</script>

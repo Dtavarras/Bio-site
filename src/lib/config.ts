@@ -55,6 +55,13 @@ export const siteSchema = z.object({
       depthScale: z.number().min(0).max(2).default(0.6),
     })
     .default({}),
+  alerts: z
+    .object({
+      homeDays: z.number().int().positive().default(365),
+      workDays: z.number().int().positive().default(60),
+      max: z.number().int().positive().default(40),
+    })
+    .default({}),
   modules: z
     .object({
       hologram: z.boolean().default(false),

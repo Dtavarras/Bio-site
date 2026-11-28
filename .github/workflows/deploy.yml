@@ -1,11 +1,14 @@
 # Builds the site from site/ and deploys it to GitHub Pages.
 # Takes effect only after Settings -> Pages -> Source is set to "GitHub Actions".
+# Also runs daily so the security alerts page picks up new entries from CISA.
 name: Deploy site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 11 * * *' # daily, 11:23 UTC
 
 permissions:
   contents: read
@@ -26,6 +29,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run fetch-alerts
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

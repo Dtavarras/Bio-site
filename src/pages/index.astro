@@ -4,6 +4,9 @@ import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { site, projects, url } from '../lib/config';
 import { games } from '../lib/games';
+import { alerts } from '../lib/alerts';
+const latest = alerts?.home.slice(0, 3) ?? [];
+const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const featured = projects.filter((p) => p.featured);
 const shown = featured.length ? featured : projects.slice(0, 2);
@@ -30,6 +33,20 @@ const shown = featured.length ? featured : projects.slice(0, 2);
         <p class="muted">{games[0].blurb}</p>
       </div>
       <a class="btn primary" href={url(`games/${games[0].slug}/`)}>Start a shift →</a>
+    </section>
+  )}
+
+  {latest.length > 0 && (
+    <section class="card fade-up">
+      <div class="section-head">
+        <h2>Latest security alerts</h2>
+        <a href={url('alerts/')}>All alerts →</a>
+      </div>
+      <ul class="latest-alerts">
+        {latest.map((x) => (
+          <li><span class="muted">{fmt(x.dateAdded)}</span> <a href={url(`alerts/#${x.cve}`)}>{x.headline}</a></li>
+        ))}
+      </ul>
     </section>
   )}
 
@@ -74,4 +91,9 @@ const shown = featured.length ? featured : projects.slice(0, 2);
   .play-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .play-card h2 { margin-bottom: 4px; }
   .play-card p { margin: 0; }
+  .latest-alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .latest-alerts li { display: flex; gap: 12px; align-items: baseline; }
+  .latest-alerts .muted { flex: 0 0 52px; }
+  .latest-alerts a { color: var(--text); text-decoration: none; font-weight: 600; }
+  .latest-alerts a:hover { color: var(--accent); }
 </style>

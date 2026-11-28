@@ -22,7 +22,7 @@ src/                  <- the engine: layouts, components, pages, modules
    - User site (`<user>.github.io` repo) or custom domain: `"base": ""`
 4. Pick `theme.accent` (light mode) and `theme.accentDark` (dark mode). Check contrast on both.
 5. Turn modules on or off in `modules`.
-6. Test locally: `npm install`, then `npm run dev` and open the address it prints.
+6. Test locally: `npm install`, `npm run fetch-alerts` (only if `alerts` is on), then `npm run dev` and open the address it prints.
 7. In their repo: **Settings → Pages → Source: GitHub Actions**. Push to `main`. The workflow builds and deploys.
 
 Preview someone else's folder without swapping files: `SITE_DIR=clients/jane npm run dev`.
@@ -42,7 +42,7 @@ The email in `contact.email` is never written into the page as plain text; it is
 |---|---|
 | `hologram` | done: voxel 3D portrait in the hero. Make the data with `tools/hologram/make_hologram.py` (see the script header) |
 | `games` | done: Bench Triage (`site/games/bench-triage.json`) and Phish Tank (`site/games/phish-tank.json`). Each game appears only if its file exists. Adds a Games page, nav link and home card |
-| `alerts` | planned: plain-English security alerts from the CISA KEV feed |
+| `alerts` | done: plain-English security alerts from CISA's KEV catalog, split into home and business, refreshed daily by the deploy workflow |
 
 ## Writing Bench Triage cases
 
@@ -98,3 +98,18 @@ Each message in `site/games/phish-tank.json`:
 `kind` is `email`, `sms`, `popup` or `qr`. `address`, `subject`, `links` and `attachment` are optional.
 The set needs both phish and legit messages; aim for about one legit in three, and make some legit ones
 look suspicious at first glance. Use made-up brands only. Links are shown, never opened.
+
+## Security alerts
+
+`npm run fetch-alerts` downloads CISA's Known Exploited Vulnerabilities catalog to `.cache/kev.json`
+(cisa.gov first, then CISA's GitHub mirror; keeps the old copy if both fail). The build turns it into
+plain-English alerts with rules in `src/lib/alerts.ts`: no AI and no API key, and the same input always
+gives the same output.
+
+- Home devices (Windows, Office, Apple, browsers, Android, routers, home servers, common apps) get exact
+  update steps. Everything else goes to the "IT & business" tab with the vendor-advisory instruction.
+- Settings in `site.json` under `alerts`: `homeDays` (default 365), `workDays` (default 60), `max` per tab (default 40).
+- To cover a new product, add a rule to `RULES`; for a new kind of flaw, add an entry to `IMPACTS`.
+  After a rule change, read every headline against CISA's description before publishing.
+- The deploy workflow runs daily at 11:23 UTC. GitHub pauses scheduled workflows in a public repo after
+  60 days with no commits, so push something (or run the workflow by hand) at least every two months.
