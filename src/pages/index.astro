@@ -106,7 +106,7 @@ const linkIcon = (label: string) => (/github/i.test(label) ? 'github' : /linkedi
       <ul class="proj">
         {ordered.map((p) => (
           <li style={p.color ? `--pc:${p.color}` : undefined}>
-            <a href={url(`projects/#${p.slug}`)}>
+            <a href={p.writeup ? url(`projects/${p.writeup}/`) : url(`projects/#${p.slug}`)}>
               <span class="proj-icon"><Icon name={p.icon} size={34} /></span>
               <span class="proj-text">
                 {p.status && <span class="tag-chip" style={p.color ? `--chip:${p.color}` : undefined}>{p.status}</span>}

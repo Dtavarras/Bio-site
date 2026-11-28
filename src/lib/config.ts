@@ -93,6 +93,8 @@ export const projectSchema = z.object({
   featured: z.boolean().default(false),
   links: z.array(link).default([]),
   icon: z.enum(PROJECT_ICONS).default('cube'),
+  writeup: z.string().regex(/^[a-z0-9-]+$/).optional(), // site/writeups/<writeup>.md
+
   color: hex.optional(),
 });
 
@@ -123,6 +125,11 @@ const slugs = new Set<string>();
 for (const p of projects) {
   if (slugs.has(p.slug)) throw new Error(`[site config] duplicate project slug "${p.slug}"`);
   slugs.add(p.slug);
+}
+for (const p of projects) {
+  if (p.writeup && !existsSync(join(SITE_DIR, 'writeups', `${p.writeup}.md`))) {
+    throw new Error(`[site config] project "${p.slug}" points to writeups/${p.writeup}.md, which doesn't exist`);
+  }
 }
 if (site.profile.photo && !existsSync(join(SITE_DIR, 'public', site.profile.photo))) {
   throw new Error(`[site config] profile.photo "${site.profile.photo}" not found in ${join(SITE_DIR, 'public')}`);

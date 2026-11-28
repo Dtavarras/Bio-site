@@ -1,5 +1,26 @@
 [
   {
+    "slug": "starnet",
+    "title": "StarNet — AI Development Team",
+    "summary": "A team of 11 AI agents I run like an engineering manager. It builds TTB and The Wick under rules I write, and nothing ships without my approval.",
+    "details": [
+      "Every task is written as a test: a case that must pass, a case that must fail, and the command that proves it.",
+      "An independent QA agent checks every change; I approve each fix before it reaches my own code.",
+      "First ten days: 6 TTB releases and TTB's test checks grown from 32 to 95."
+    ],
+    "tags": [
+      "AI agents",
+      "Engineering management",
+      "QA"
+    ],
+    "status": "Running since Nov 2026",
+    "featured": true,
+    "links": [],
+    "icon": "network",
+    "color": "#22d3ee",
+    "writeup": "starnet"
+  },
+  {
     "slug": "ttb",
     "title": "TTB — USB Service Toolkit",
     "summary": "A PC and phone service toolkit that runs straight from a USB stick, with nothing installed on the customer's machine.",

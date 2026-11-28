@@ -1,6 +1,7 @@
 ---
 import type { Project } from '../lib/config';
 import Icon from './Icon.astro';
+import { url } from '../lib/config';
 interface Props { project: Project; showDetails?: boolean }
 const { project: p, showDetails = false } = Astro.props;
 ---
@@ -14,8 +15,9 @@ const { project: p, showDetails = false } = Astro.props;
   {showDetails && p.details.length > 0 && (
     <ul class="details">{p.details.map((d) => <li>{d}</li>)}</ul>
   )}
-  {p.links.length > 0 && (
+  {(p.links.length > 0 || p.writeup) && (
     <div class="links">
+      {p.writeup && <a href={url(`projects/${p.writeup}/`)}>Read the write-up →</a>}
       {p.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
     </div>
   )}
