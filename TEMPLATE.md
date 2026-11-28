@@ -34,7 +34,12 @@ Required: `meta`, `deploy`, `profile` (name, tagline, about), `theme.accent`. `p
 The email in `contact.email` is never written into the page as plain text; it is assembled when the visitor clicks.
 
 `projects.json`: a list of `{ slug, title, summary, details?, tags?, status?, featured?, links? }`.
-`featured: true` puts a project on the home page. Leave `links` empty for private projects.
+`featured: true` puts a project first. Leave `links` empty for private projects. Optional `icon` (usb, crown, gear,
+globe, network, star, code, cube, wrench, shield, gamepad) and `color` (hex) style its card.
+
+**Write-ups:** for a project with a longer story, add `site/writeups/<name>.md` (front matter: `title`, `date`,
+`summary`; body in Markdown, tables allowed) and set `"writeup": "<name>"` on the project. It gets its own page at
+`/projects/<name>/`, and the project card links to it.
 
 ## Modules
 

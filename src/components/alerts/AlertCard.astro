@@ -1,12 +1,12 @@
 ---
-import type { Alert } from '../../lib/alerts';
+import { GROUP_COLOR, type Alert } from '../../lib/alerts';
 interface Props { alert: Alert }
 const { alert: a } = Astro.props;
 const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 <article class="al-card" id={a.cve} data-group={a.group}>
   <div class="al-meta">
-    <span class="al-group">{a.group}</span>
+    <span class="tag-chip" style={`--chip:${GROUP_COLOR[a.group]}`}>{a.group}</span>
     <span>Added {fmt(a.dateAdded)}</span>
     {a.ransomware && <span class="al-badge danger">Used by ransomware</span>}
     {a.endOfLife && <span class="al-badge warn">May get no more fixes</span>}
@@ -28,7 +28,7 @@ const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en
 </article>
 
 <style is:global>
-  .al-card { scroll-margin-top: 72px; padding: 16px 18px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+  .al-card { scroll-margin-top: 84px; padding: 16px 18px; background: var(--panel-2); border: 1px solid var(--line); border-left: 2px solid var(--accent); }
   .al-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; color: var(--muted); }
   .al-group { font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
   .al-badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }

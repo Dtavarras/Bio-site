@@ -30,6 +30,19 @@ type Kev = z.infer<typeof kevSchema>['vulnerabilities'][number];
 
 export type Group = 'Windows' | 'Office' | 'Apple' | 'Browsers' | 'Android' | 'Routers' | 'Home servers' | 'Apps' | 'Business';
 
+/** Chip colour per group (readable on both the light and dark themes). */
+export const GROUP_COLOR: Record<Group, string> = {
+  Windows: '#38bdf8',
+  Office: '#22c55e',
+  Apple: '#f59e0b',
+  Browsers: '#a855f7',
+  Android: '#10b981',
+  Routers: '#14b8a6',
+  'Home servers': '#4d8dff',
+  Apps: '#ec4899',
+  Business: '#94a3b8',
+};
+
 export interface Alert {
   cve: string;
   dateAdded: string;

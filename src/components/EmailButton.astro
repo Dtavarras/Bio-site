@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // Renders the email address only after a click, so it never appears as plain
 // text in the HTML that scrapers harvest. The address is split and base64'd.
 interface Props { email: string; label?: string; primary?: boolean }
@@ -7,7 +8,7 @@ const [user, domain] = email.split('@');
 const enc = (s: string) => Buffer.from(s).toString('base64');
 ---
 <button type="button" class:list={['btn', { primary }]} data-email data-u={enc(user)} data-d={enc(domain)}>
-  {label}
+  <Icon name="mail" size={16} />{label}
 </button>
 
 <script>

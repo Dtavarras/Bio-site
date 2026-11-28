@@ -1,5 +1,26 @@
 [
   {
+    "slug": "starnet",
+    "title": "StarNet — AI Development Team",
+    "summary": "A team of 11 AI agents I run like an engineering manager. It builds TTB and The Wick under rules I write, and nothing ships without my approval.",
+    "details": [
+      "Every task is written as a test: a case that must pass, a case that must fail, and the command that proves it.",
+      "An independent QA agent checks every change; I approve each fix before it reaches my own code.",
+      "First ten days: 6 TTB releases and TTB's test checks grown from 32 to 95."
+    ],
+    "tags": [
+      "AI agents",
+      "Engineering management",
+      "QA"
+    ],
+    "status": "Running since Nov 2026",
+    "featured": true,
+    "links": [],
+    "icon": "network",
+    "color": "#22d3ee",
+    "writeup": "starnet"
+  },
+  {
     "slug": "ttb",
     "title": "TTB — USB Service Toolkit",
     "summary": "A PC and phone service toolkit that runs straight from a USB stick, with nothing installed on the customer's machine.",
@@ -8,10 +29,16 @@
       "Diagnose tools only look. Anything that changes the computer asks first, in plain words, and defaults to No.",
       "Produces a plain-English customer summary and a printable technical report tied to the ticket number."
     ],
-    "tags": ["Windows", "Diagnostics", "Tooling"],
+    "tags": [
+      "Windows",
+      "Diagnostics",
+      "Tooling"
+    ],
     "status": "v0.5 · private",
     "featured": true,
-    "links": []
+    "links": [],
+    "icon": "usb",
+    "color": "#8b5cf6"
   },
   {
     "slug": "the-wick",
@@ -22,25 +49,34 @@
       "A headless balance simulator plays the real game code to tune pacing and loot.",
       "Android beta build."
     ],
-    "tags": ["Unity", "C#", "Game design"],
+    "tags": [
+      "Unity",
+      "C#",
+      "Game design"
+    ],
     "status": "Android beta · private",
     "featured": true,
-    "links": []
-  },
-  {
-    "slug": "automation",
-    "title": "Python Automation Script",
-    "summary": "Automated file organization and email notifications using Python.",
-    "tags": ["Python", "Automation"],
-    "featured": false,
-    "links": [{ "label": "Source on GitHub", "url": "https://github.com/Dtavarras/automation" }]
+    "links": [],
+    "icon": "crown",
+    "color": "#4da3ff"
   },
   {
     "slug": "this-site",
     "title": "This Website",
     "summary": "A config-driven personal site engine: one template, a content folder per person, deployed free on GitHub Pages.",
-    "tags": ["Astro", "GitHub Actions", "Web"],
+    "tags": [
+      "Astro",
+      "GitHub Actions",
+      "Web"
+    ],
     "featured": false,
-    "links": [{ "label": "Source on GitHub", "url": "https://github.com/Dtavarras/Bio-site" }]
+    "links": [
+      {
+        "label": "Source on GitHub",
+        "url": "https://github.com/Dtavarras/Bio-site"
+      }
+    ],
+    "icon": "globe",
+    "color": "#f97316"
   }
 ]

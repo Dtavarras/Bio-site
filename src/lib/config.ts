@@ -7,6 +7,7 @@ import { z } from 'astro/zod';
 
 export const SITE_DIR = resolve(process.env.SITE_DIR ?? 'site');
 
+export const PROJECT_ICONS = ['usb', 'crown', 'gear', 'globe', 'network', 'star', 'code', 'cube', 'wrench', 'shield', 'gamepad'] as const;
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be a 6-digit hex colour like #2563eb');
 const link = z.object({ label: z.string().min(1), url: z.string().url() });
 
@@ -46,7 +47,18 @@ export const siteSchema = z.object({
     .array(z.object({ school: z.string(), program: z.string(), status: z.string() }))
     .default([]),
   certifications: z.array(z.string()).default([]),
-  theme: z.object({ accent: hex, accentDark: hex.optional() }),
+  theme: z.object({
+    accent: hex,
+    accentDark: hex.optional(),
+    accent2: hex.default('#8b3dff'),
+    accent2Dark: hex.default('#b06bff'),
+  }),
+  brand: z
+    .object({
+      subtitle: z.string().optional(), // small line under the name in the header
+      motto: z.string().optional(), // right side of the footer bar
+    })
+    .default({}),
   hologram: z
     .object({
       color: z.string().default('hologram/color.png'),
@@ -80,6 +92,10 @@ export const projectSchema = z.object({
   status: z.string().optional(),
   featured: z.boolean().default(false),
   links: z.array(link).default([]),
+  icon: z.enum(PROJECT_ICONS).default('cube'),
+  writeup: z.string().regex(/^[a-z0-9-]+$/).optional(), // site/writeups/<writeup>.md
+
+  color: hex.optional(),
 });
 
 export type Site = z.infer<typeof siteSchema>;
@@ -109,6 +125,11 @@ const slugs = new Set<string>();
 for (const p of projects) {
   if (slugs.has(p.slug)) throw new Error(`[site config] duplicate project slug "${p.slug}"`);
   slugs.add(p.slug);
+}
+for (const p of projects) {
+  if (p.writeup && !existsSync(join(SITE_DIR, 'writeups', `${p.writeup}.md`))) {
+    throw new Error(`[site config] project "${p.slug}" points to writeups/${p.writeup}.md, which doesn't exist`);
+  }
 }
 if (site.profile.photo && !existsSync(join(SITE_DIR, 'public', site.profile.photo))) {
   throw new Error(`[site config] profile.photo "${site.profile.photo}" not found in ${join(SITE_DIR, 'public')}`);
