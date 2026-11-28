@@ -1,0 +1,284 @@
+---
+// Phish Tank engine: legit-or-phish calls on a timer, with link inspection and streaks.
+// Content comes from site/games/phish-tank.json (validated in src/lib/games.ts).
+import type { PhishTank } from '../../lib/games';
+interface Props { game: PhishTank }
+const { game } = Astro.props;
+---
+<section class="card pt" data-pt>
+  <script type="application/json" data-pt-content set:html={JSON.stringify(game).replaceAll('<', '\\u003c')} />
+
+  <div class="pt-screen" data-screen="start">
+    <p class="pt-kicker">Game</p>
+    <h1 class="pt-title">{game.title}</h1>
+    <p class="pt-tagline">{game.tagline}</p>
+    <p class="muted">{game.intro}</p>
+    <ul class="pt-rules">
+      <li><strong>Right call:</strong> 100 points, plus up to 50 for speed</li>
+      <li><strong>Streak:</strong> +10 for each right call in a row (max +50)</li>
+      <li><strong>Timer runs out:</strong> counts as a miss</li>
+      <li><strong>Keys:</strong> L = legit, P = phish</li>
+    </ul>
+    <p class="muted" data-best hidden></p>
+    <button class="btn primary" type="button" data-start>Open the inbox ({game.perRound} messages)</button>
+  </div>
+
+  <div class="pt-screen" data-screen="play" hidden>
+    <div class="pt-top">
+      <span data-progress></span>
+      <span data-streak></span>
+      <span data-score></span>
+    </div>
+    <div class="pt-timer" aria-hidden="true"><div class="pt-timer-bar" data-timerbar></div></div>
+    <div class="pt-msg" data-msg></div>
+    <div class="pt-actions" data-actions>
+      <button class="btn pt-legit" type="button" data-answer="legit">Legit</button>
+      <button class="btn pt-phish" type="button" data-answer="phish">Phish</button>
+    </div>
+    <div class="pt-reveal" data-reveal hidden aria-live="polite">
+      <p class="pt-verdict" data-verdict></p>
+      <ul class="pt-flags" data-flags></ul>
+      <p class="pt-explain" data-explain></p>
+      <p class="pt-points" data-points></p>
+      <button class="btn primary" type="button" data-next>Next message →</button>
+    </div>
+  </div>
+
+  <div class="pt-screen" data-screen="end" hidden>
+    <p class="pt-kicker">Inbox cleared</p>
+    <h1 class="pt-title" data-final></h1>
+    <p class="pt-rank" data-rank></p>
+    <p class="muted" data-accuracy></p>
+    <div data-missed-wrap hidden>
+      <h3>Review what got past you</h3>
+      <ul class="pt-missed" data-missed></ul>
+    </div>
+    <p class="muted" data-best-end></p>
+    <button class="btn primary" type="button" data-again>Play another round</button>
+  </div>
+</section>
+
+<style is:global>
+  /* global: the script builds the message cards; every class is pt- prefixed */
+  .pt { max-width: 760px; margin: 0 auto 20px; }
+  .pt-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .pt-title { margin: 4px 0 6px; font-size: clamp(26px, 4vw, 34px); letter-spacing: -0.02em; }
+  .pt-tagline { margin: 0 0 10px; font-weight: 600; }
+  .pt-rules { padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .pt-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .pt-timer { height: 6px; margin: 10px 0 16px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+  .pt-timer-bar { height: 100%; width: 100%; background: var(--accent); }
+  .pt-timer-bar.low { background: #e5484d; }
+
+  .pt-msg { border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); overflow: hidden; font-size: 15px; }
+  .pt-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+  .pt-row { display: flex; gap: 8px; font-size: 14px; overflow-wrap: anywhere; }
+  .pt-row .k { color: var(--muted); min-width: 58px; }
+  .pt-subj { font-weight: 700; font-size: 16px; margin-top: 4px; }
+  .pt-body { padding: 14px 16px; }
+  .pt-body p { margin: 0 0 10px; }
+  .pt-kind { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 16px 0; }
+
+  .pt-sms .pt-body { padding-top: 6px; }
+  .pt-bubble { background: var(--panel); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 14px; max-width: 90%; }
+  .pt-popup { border-color: #e5484d; }
+  .pt-popup .pt-head { background: #b4232a; color: #fff; border-bottom: 0; }
+  .pt-popup .pt-row .k { color: #ffd7d7; }
+  .pt-qr-art { width: 64px; height: 64px; margin-bottom: 10px; border-radius: 6px; transform: rotate(-4deg);
+    background:
+      conic-gradient(from 90deg at 30% 30%, var(--text) 25%, transparent 0) 0 0 / 16px 16px,
+      var(--panel); border: 4px solid var(--panel); box-shadow: 0 0 0 1px var(--line); opacity: .85; }
+
+  .pt-link { display: inline-flex; align-items: center; gap: 6px; margin: 2px 6px 6px 0; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--accent); color: var(--accent); background: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .pt-dest { display: block; margin: 0 0 8px; font-size: 13px; font-family: ui-monospace, Consolas, monospace; padding: 6px 10px; border-radius: 6px;
+    background: var(--panel); border: 1px dashed var(--line); overflow-wrap: anywhere; }
+  .pt-hint { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+  .pt-attach { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+    font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+
+  .pt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .pt-actions .btn { justify-content: center; padding: 14px; font-size: 16px; }
+  .pt-legit { border-color: #30a46c; }
+  .pt-legit:hover { background: color-mix(in srgb, #30a46c 15%, transparent); border-color: #30a46c; }
+  .pt-phish { border-color: #e5484d; }
+  .pt-phish:hover { background: color-mix(in srgb, #e5484d 15%, transparent); border-color: #e5484d; }
+
+  .pt-reveal { margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+  .pt-verdict { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+  .pt-verdict.right { color: #30a46c; }
+  .pt-verdict.wrong { color: #e5484d; }
+  .pt-flags { margin: 0 0 10px; padding-left: 20px; font-size: 14px; }
+  .pt-explain { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; font-size: 14px; }
+  .pt-points { font-weight: 600; font-size: 14px; color: var(--muted); }
+  .pt-rank { font-size: 18px; font-weight: 700; color: var(--accent); margin: 0 0 6px; }
+  .pt h3 { font-size: 15px; margin: 18px 0 8px; }
+  .pt-missed { padding-left: 20px; font-size: 14px; color: var(--muted); }
+  .pt-missed li { margin-bottom: 6px; }
+</style>
+
+<script>
+  type Msg = { id: string; kind: 'email' | 'sms' | 'popup' | 'qr'; from: string; address?: string; subject?: string; body: string;
+    links: { text: string; href: string }[]; attachment?: string; answer: 'phish' | 'legit'; flags: string[]; explain: string };
+  type Game = { perRound: number; seconds: number; messages: Msg[] };
+
+  const root = document.querySelector<HTMLElement>('[data-pt]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const game: Game = JSON.parse(root.querySelector('[data-pt-content]')!.textContent!);
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const BEST_KEY = 'phish-tank-best';
+    const readBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
+    const writeBest = (v: number) => { try { localStorage.setItem(BEST_KEY, String(v)); } catch {} };
+    const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const show = (n: string) => root.querySelectorAll<HTMLElement>('[data-screen]').forEach((s) => (s.hidden = s.dataset.screen !== n));
+    const el = (tag: string, cls?: string, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+    let round: Msg[] = [], idx = 0, score = 0, streak = 0, right = 0, missed: Msg[] = [];
+    let cur: Msg, deadline = 0, timer = 0, answered = false;
+
+    const best = readBest();
+    if (best) { const b = $('[data-best]'); b.hidden = false; b.textContent = `Your best round: ${best} points.`; }
+
+    $('[data-start]').addEventListener('click', start);
+    $('[data-again]').addEventListener('click', start);
+    $('[data-next]').addEventListener('click', () => (++idx < round.length ? load() : end()));
+    root.querySelectorAll<HTMLButtonElement>('[data-answer]').forEach((b) =>
+      b.addEventListener('click', () => answer(b.dataset.answer as 'phish' | 'legit')));
+    document.addEventListener('keydown', (e) => {
+      if ($('[data-screen="play"]').hidden || answered || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'l' || e.key === 'L') answer('legit');
+      if (e.key === 'p' || e.key === 'P') answer('phish');
+    });
+
+    function start() {
+      round = shuffle(game.messages).slice(0, Math.min(game.perRound, game.messages.length));
+      idx = 0; score = 0; streak = 0; right = 0; missed = [];
+      show('play'); load();
+    }
+
+    function render(m: Msg) {
+      const box = $('[data-msg]');
+      box.innerHTML = '';
+      box.className = `pt-msg pt-${m.kind}`;
+      const kindLabel = { email: 'Email', sms: 'Text message', popup: 'Pop-up', qr: 'QR code' }[m.kind];
+      box.appendChild(el('span', 'pt-kind', kindLabel));
+
+      const head = el('div', 'pt-head');
+      const row = (k: string, v: string) => { const r = el('div', 'pt-row'); r.append(el('span', 'k', k), el('span', '', v)); return r; };
+      if (m.kind === 'email') {
+        head.appendChild(row('From', m.address ? `${m.from} <${m.address}>` : m.from));
+        if (m.subject) head.appendChild(el('div', 'pt-subj', m.subject));
+      } else if (m.kind === 'sms') {
+        head.appendChild(row('From', m.from));
+      } else {
+        head.appendChild(row(m.kind === 'popup' ? 'Source' : 'Where', m.from));
+        if (m.subject) head.appendChild(el('div', 'pt-subj', m.subject));
+      }
+      box.appendChild(head);
+
+      const body = el('div', 'pt-body');
+      if (m.kind === 'qr') body.appendChild(el('div', 'pt-qr-art'));
+      const text = m.kind === 'sms' ? el('div', 'pt-bubble') : body;
+      for (const para of m.body.split('\n\n')) {
+        const p = el('p');
+        para.split('\n').forEach((line, i) => { if (i) p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(line)); });
+        text.appendChild(p);
+      }
+      if (text !== body) body.appendChild(text);
+      for (const l of m.links) {
+        const btn = el('button', 'pt-link', l.text) as HTMLButtonElement;
+        btn.type = 'button';
+        btn.title = 'Inspect where this link goes';
+        const dest = el('span', 'pt-dest', `Actually goes to: ${l.href}`);
+        dest.hidden = true;
+        btn.addEventListener('click', () => { dest.hidden = !dest.hidden; });
+        body.append(btn, dest);
+      }
+      if (m.links.length) body.appendChild(el('p', 'pt-hint', 'Tap a link to see where it really goes. Nothing opens.'));
+      if (m.attachment) body.appendChild(el('span', 'pt-attach', `Attachment: ${m.attachment}`));
+      box.appendChild(body);
+    }
+
+    function load() {
+      cur = round[idx]; answered = false;
+      $('[data-progress]').textContent = `Message ${idx + 1} of ${round.length}`;
+      $('[data-score]').textContent = `${score} pts`;
+      $('[data-streak]').textContent = streak > 1 ? `Streak ×${streak}` : '';
+      render(cur);
+      $('[data-actions]').hidden = false; $('[data-reveal]').hidden = true;
+      deadline = performance.now() + game.seconds * 1000;
+      cancelAnimationFrame(timer);
+      const tick = () => {
+        const leftMs = Math.max(0, deadline - performance.now());
+        const pct = (leftMs / (game.seconds * 1000)) * 100;
+        const bar = $('[data-timerbar]');
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle('low', pct <= 25);
+        if (answered) return;
+        if (leftMs <= 0) { answer(null); return; }
+        timer = requestAnimationFrame(tick);
+      };
+      timer = requestAnimationFrame(tick);
+      $('[data-msg]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function answer(pick: 'phish' | 'legit' | null) {
+      if (answered) return;
+      answered = true;
+      cancelAnimationFrame(timer);
+      const leftFrac = Math.max(0, deadline - performance.now()) / (game.seconds * 1000);
+      const ok = pick === cur.answer;
+      let pts = 0, line = '';
+      if (ok) {
+        streak++; right++;
+        const speed = Math.round(50 * leftFrac);
+        const bonus = Math.min(50, (streak - 1) * 10);
+        pts = 100 + speed + bonus;
+        line = `+100 right · +${speed} speed${bonus ? ` · +${bonus} streak` : ''} = ${pts} points`;
+      } else {
+        streak = 0; missed.push(cur);
+        line = pick === null ? 'Time ran out: 0 points' : '0 points';
+      }
+      score += pts;
+
+      const v = $('[data-verdict]');
+      v.className = `pt-verdict ${ok ? 'right' : 'wrong'}`;
+      const truth = cur.answer === 'phish' ? 'phish' : 'legit';
+      v.textContent = ok ? `Right, it's ${truth}.` : pick === null ? `Too slow. It was ${truth}.` : `Missed it. It was ${truth}.`;
+      const flags = $('[data-flags]'); flags.innerHTML = '';
+      cur.flags.forEach((f) => flags.appendChild(el('li', '', f)));
+      $('[data-explain]').textContent = cur.explain;
+      $('[data-points]').textContent = line;
+      // reveal every link destination
+      root.querySelectorAll<HTMLElement>('.pt-dest').forEach((d) => (d.hidden = false));
+      $('[data-score]').textContent = `${score} pts`;
+      $('[data-streak]').textContent = streak > 1 ? `Streak ×${streak}` : '';
+      $('[data-next]').textContent = idx + 1 < round.length ? 'Next message →' : 'See results →';
+      $('[data-actions]').hidden = true; $('[data-reveal]').hidden = false;
+      $('[data-reveal]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function end() {
+      const acc = right / round.length;
+      const rank = acc === 1 ? 'Human Firewall' : acc >= 0.8 ? 'Security Analyst' : acc >= 0.6 ? 'Cautious Clicker' : acc >= 0.4 ? 'Click-Happy' : 'Phish Food';
+      $('[data-final]').textContent = `${score} points`;
+      $('[data-rank]').textContent = rank;
+      $('[data-accuracy]').textContent = `${right} of ${round.length} called right.`;
+      const list = $('[data-missed]'); list.innerHTML = '';
+      for (const m of missed) {
+        const li = el('li');
+        const label = m.subject ?? m.body.slice(0, 60) + (m.body.length > 60 ? '…' : '');
+        li.append(el('strong', '', `${m.answer === 'phish' ? 'Phish' : 'Legit'}: `), document.createTextNode(`${label}. ${m.flags[0]}.`));
+        list.appendChild(li);
+      }
+      $('[data-missed-wrap]').hidden = missed.length === 0;
+      const prev = readBest();
+      if (score > prev) writeBest(score);
+      $('[data-best-end]').textContent = score > prev ? (prev ? `New best (old best ${prev}).` : 'First round on record.') : `Your best: ${prev}.`;
+      show('end');
+      root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }
+</script>

@@ -1,0 +1,186 @@
+{
+  "title": "Phish Tank",
+  "tagline": "Real or scam? Sort the inbox before the timer runs out.",
+  "intro": "Messages land one at a time: emails, texts, pop-ups. Call each one legit or phish before the timer runs out. Tap any link to see where it really goes. Every brand here is made up, but every trick is one that real scammers use.",
+  "perRound": 10,
+  "seconds": 25,
+  "messages": [
+    {
+      "id": "bank-lookalike",
+      "kind": "email",
+      "from": "Northgate Bank Security",
+      "address": "alerts@northgatebank-secure.co",
+      "subject": "Unusual sign-in detected: action required within 24 hours",
+      "body": "We detected a sign-in to your account from a new device in Lagos, Nigeria.\n\nIf this wasn't you, verify your identity within 24 hours or your account will be suspended.",
+      "links": [{ "text": "Verify my account", "href": "https://northgatebank-secure.co/verify?id=88213" }],
+      "answer": "phish",
+      "flags": ["Lookalike domain: northgatebank-secure.co, not northgatebank.com", "Deadline and a threat (\"suspended\")", "The link goes to the same fake domain"],
+      "explain": "Banks don't make you verify through an email link under a deadline. Open the bank's app or type its address yourself."
+    },
+    {
+      "id": "bank-legit",
+      "kind": "email",
+      "from": "Northgate Bank",
+      "address": "statements@northgatebank.com",
+      "subject": "Your October statement is ready",
+      "body": "Your statement for the period ending October 31 is now available.\n\nSign in to online banking to view it. We'll never ask for your password or a code by email.",
+      "links": [{ "text": "northgatebank.com", "href": "https://www.northgatebank.com/" }],
+      "answer": "legit",
+      "flags": ["Sender and link both on the bank's real domain", "No deadline, no threat, nothing to download", "Points you to sign in yourself"],
+      "explain": "A routine notice with no pressure and the real domain is normal. Even so, going through the app instead of the link is a good habit."
+    },
+    {
+      "id": "package-fee",
+      "kind": "sms",
+      "from": "+1 (802) 555-0147",
+      "body": "ParcelPoint: Your package is on hold due to an unpaid $1.99 redelivery fee. Pay now to avoid return to sender: parcelpoint-redeliver.info/p/7XQ2",
+      "links": [{ "text": "parcelpoint-redeliver.info/p/7XQ2", "href": "https://parcelpoint-redeliver.info/p/7XQ2" }],
+      "answer": "phish",
+      "flags": ["Tiny fee to get your card number", "Random personal phone number, not a short code", "Domain isn't the carrier's"],
+      "explain": "The $1.99 is bait. The real goal is your card details. Track packages from the carrier's own app or site."
+    },
+    {
+      "id": "ceo-giftcards",
+      "kind": "email",
+      "from": "Dana Whitfield (CEO)",
+      "address": "dana.whitfield.ceo@gmail.com",
+      "subject": "Quick favor — confidential",
+      "body": "Are you at your desk? I need you to pick up 5 x $200 gift cards for a client appreciation thing. I'm in meetings all day so just scratch off the backs and email me photos of the codes. Keep this between us for now.\n\nSent from my phone",
+      "answer": "phish",
+      "flags": ["Executive using a personal Gmail address", "Gift cards plus secrecy plus urgency", "Asks for photos of the codes"],
+      "explain": "This is a classic CEO gift-card scam. No real executive asks for gift card codes over email. Confirm through a known number or in person."
+    },
+    {
+      "id": "reset-requested",
+      "kind": "email",
+      "from": "Streamly",
+      "address": "no-reply@streamly.com",
+      "subject": "Reset your password",
+      "body": "Someone (hopefully you) asked to reset your Streamly password a minute ago.\n\nThis link expires in 30 minutes. If you didn't ask, ignore this email and your password stays the same.",
+      "links": [{ "text": "Reset password", "href": "https://www.streamly.com/account/reset?token=c91f0a" }],
+      "answer": "legit",
+      "flags": ["You just requested it", "Link on the real domain", "Tells you it's safe to ignore"],
+      "explain": "An expected reset email on the real domain is fine. The key word is \"expected\": the same email arriving when you didn't ask for it is a warning sign."
+    },
+    {
+      "id": "tech-support-popup",
+      "kind": "popup",
+      "from": "Browser pop-up",
+      "subject": "WINDOWS DEFENDER ALERT: SYSTEM INFECTED",
+      "body": "Your computer has been locked due to suspicious activity. Trojan Spyware detected. Your passwords and banking information are at risk.\n\nDo not restart your computer. Call Microsoft Certified Support immediately: 1-888-555-0199",
+      "answer": "phish",
+      "flags": ["Real security tools don't show phone numbers", "\"Do not restart\": restarting would break the scam", "Full-screen alarm in a browser tab"],
+      "explain": "It's just a web page. Close the browser (Task Manager if it won't close). Microsoft doesn't put phone numbers in warnings. This scam fills repair shops with remote-access cleanups."
+    },
+    {
+      "id": "invoice-htm",
+      "kind": "email",
+      "from": "Accounts Payable",
+      "address": "billing@corvo-invoicing.net",
+      "subject": "Overdue invoice #INV-4471",
+      "body": "Please see the attached overdue invoice. Payment must be received today to avoid late fees and collections.",
+      "attachment": "INV-4471_secure_view.htm",
+      "answer": "phish",
+      "flags": ["Invoice from a company you don't do business with", ".htm attachment: it opens a web page, often a fake login", "Pressure: \"today,\" \"collections\""],
+      "explain": "Real invoices come as PDFs from vendors you know. An HTML attachment usually opens a fake sign-in page that steals your password."
+    },
+    {
+      "id": "mfa-fatigue",
+      "kind": "popup",
+      "from": "Authenticator app",
+      "subject": "Approve sign-in? (7th request in 3 minutes)",
+      "body": "Sign-in attempt to your work account.\nLocation: Unknown\n\nYou didn't try to sign in. The requests keep coming.",
+      "answer": "phish",
+      "flags": ["Approval requests you didn't trigger", "Repeated prompts meant to wear you down", "Means someone already has your password"],
+      "explain": "This is MFA fatigue. Deny every prompt, change your password, and tell IT. One tired tap gives them in."
+    },
+    {
+      "id": "code-requested",
+      "kind": "sms",
+      "from": "48213",
+      "body": "Streamly: 604918 is your sign-in code. It expires in 10 minutes. Streamly will never call or text to ask for this code.",
+      "answer": "legit",
+      "flags": ["Short code, not a personal number", "Sent right after you signed in", "Warns you never to share it"],
+      "explain": "A code you just requested is fine, as long as you type it into the site yourself. If anyone asks you to read it back to them, that's the scam."
+    },
+    {
+      "id": "code-callback",
+      "kind": "sms",
+      "from": "+1 (415) 555-0123",
+      "body": "Hi, this is Mike from Streamly fraud prevention. We blocked a suspicious charge on your account. To confirm you're the owner, please reply with the 6-digit code we just sent you.",
+      "answer": "phish",
+      "flags": ["Asks you to send a code back", "Random number claiming to be fraud prevention", "The code is for the scammer's sign-in, not yours"],
+      "explain": "A code is only ever typed into the real site, never sent back to anyone. The scammer triggered the code by signing in as you."
+    },
+    {
+      "id": "qr-parking",
+      "kind": "qr",
+      "from": "Sticker on a parking meter",
+      "subject": "Pay by phone: scan to pay",
+      "body": "A QR sticker on the meter, slightly crooked and stuck over the printed instructions. Scanning it opens:",
+      "links": [{ "text": "pay-citypark.net/meter", "href": "https://pay-citypark.net/meter" }],
+      "answer": "phish",
+      "flags": ["Sticker covering the official printed info", "Payment domain that isn't the city's", "Asks for card details in the browser"],
+      "explain": "This is quishing: a fake QR code over a real one. Use the official parking app or the address printed on the meter."
+    },
+    {
+      "id": "shared-doc-legit",
+      "kind": "email",
+      "from": "Jordan Lee (via Paperlane)",
+      "address": "drive-shares-noreply@paperlane.com",
+      "subject": "Jordan Lee shared \"Q4 shift schedule\" with you",
+      "body": "Jordan Lee (jordan.lee@yourcompany.com) shared a spreadsheet with you.\n\nYou're getting this because Jordan entered your email. You talked about the schedule in this morning's meeting.",
+      "links": [{ "text": "Open in Paperlane", "href": "https://docs.paperlane.com/sheet/d/1xA9" }],
+      "answer": "legit",
+      "flags": ["Expected: you discussed it today", "Coworker's real company address", "Link on the platform's real domain"],
+      "explain": "Shared-document emails are a favorite phishing disguise, but this one checks out: it was expected, it came from a known person, and the link goes to the real domain."
+    },
+    {
+      "id": "shared-doc-phish",
+      "kind": "email",
+      "from": "Paperlane",
+      "address": "share@paperlane-files.com",
+      "subject": "You have (1) new secure document waiting",
+      "body": "A document has been shared with you. Sign in with your email password to view it.\n\nDocument: Payroll_Adjustments_2026.pdf",
+      "links": [{ "text": "View document", "href": "https://paperlane-files.com/login?redirect=view" }],
+      "answer": "phish",
+      "flags": ["No sender name: who shared it?", "Asks for your email password", "Tempting file name (payroll)"],
+      "explain": "A shared file never needs your email password. The vague sender and the payroll bait are there to make you click."
+    },
+    {
+      "id": "refund-display-name",
+      "kind": "email",
+      "from": "Cartwell Refunds",
+      "address": "refunds@cartwe11-online.com",
+      "subject": "Refund of $349.00 approved",
+      "body": "Your refund has been approved. To receive it, confirm your card details within 48 hours.",
+      "links": [{ "text": "Claim refund", "href": "https://cartwe11-online.com/refund/claim" }],
+      "answer": "phish",
+      "flags": ["\"11\" in place of \"ll\" in the domain", "A refund that needs your card details", "A deadline on free money"],
+      "explain": "Real refunds go back to the original payment method automatically. Swapped characters (1 for l, rn for m) are an old lookalike trick."
+    },
+    {
+      "id": "it-maintenance-legit",
+      "kind": "email",
+      "from": "IT Help Desk",
+      "address": "helpdesk@yourcompany.com",
+      "subject": "Planned maintenance Saturday 10 PM – 2 AM",
+      "body": "Email and VPN will be unavailable Saturday from 10 PM to 2 AM for server updates. No action is needed from you.\n\nQuestions? Call the help desk at the number on the intranet.",
+      "answer": "legit",
+      "flags": ["Internal domain", "Asks you to do nothing", "Points you to a known contact method"],
+      "explain": "Information only, with nothing to click and no request, from the real internal domain. That's what normal looks like."
+    },
+    {
+      "id": "voicemail-attachment",
+      "kind": "email",
+      "from": "Voicemail Service",
+      "address": "voicemail@vm-notify-center.com",
+      "subject": "New voicemail (0:43) from +1 (202) 555-0178",
+      "body": "You have a new voicemail. Open the attachment to listen.",
+      "attachment": "VM_0043.html",
+      "answer": "phish",
+      "flags": ["Voicemail as an .html file, not audio", "Unknown notification domain", "Curiosity bait"],
+      "explain": "An audio message wouldn't come as an HTML file. Like the invoice trick, it opens a fake login page."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "title": "Tavarras Davis — IT & Security Technician",
+    "description": "Tavarras Davis — repair technician and cybersecurity student. CompTIA A+, Network+, Security+, Project+, ITIL. Projects, tools and games built from real bench work."
+  },
+  "deploy": {
+    "site": "https://dtavarras.github.io",
+    "base": "/Bio-site"
+  },
+  "profile": {
+    "name": "Tavarras Davis",
+    "tagline": "Electronics Repair Technician · Cybersecurity Student at WGU",
+    "about": "I fix laptops, desktops, Macs, consoles and phones, and I build the tools I wish I had on the bench. Before the bench I worked remote IT support, resolving 50+ tickets a day. I'm working toward a B.S. in Cybersecurity and Information Assurance at WGU and hold CompTIA A+, Network+, Security+, Project+ and ITIL.",
+    "photoAlt": "Portrait of Tavarras Davis"
+  },
+  "contact": {
+    "email": "dtavarras@gmail.com",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Dtavarras"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/tavarras-davis-871526243"
+      }
+    ]
+  },
+  "skills": [
+    "Hardware diagnosis & repair",
+    "System imaging & PC builds",
+    "Active Directory",
+    "Remote support (RDP, TeamViewer, Bomgar)",
+    "Ticketing (ServiceNow, Zendesk, ConnectWise, Jira)",
+    "Windows, macOS & Linux",
+    "Networking (TCP/IP, Wi-Fi, VPN)",
+    "Virtualization (Proxmox, VMware)",
+    "PowerShell & Python",
+    "Security fundamentals",
+    "C# / Unity",
+    "Git & GitHub"
+  ],
+  "experience": [
+    {
+      "role": "Electronics Repair Technician",
+      "org": "Digital at Heart",
+      "dates": "Present",
+      "summary": "Laptops, desktops, Macs, consoles and phones: diagnosis, repair and PC builds."
+    },
+    {
+      "role": "Independent Audio Contractor",
+      "org": "Babel Audio",
+      "where": "Remote",
+      "dates": "Oct 2024 – Present",
+      "summary": "Produce and deliver audio content to platform quality guidelines on deadline, managing my own workload."
+    },
+    {
+      "role": "Technical Advisor (IT Support)",
+      "org": "Conduent",
+      "where": "Remote",
+      "dates": "May 2025 – Feb 2026",
+      "summary": "Resolved 50+ tickets a day across hardware, software and account issues with structured remote troubleshooting; documented every incident under strict security and compliance standards."
+    },
+    {
+      "role": "Logistics Account Executive / Freight Broker",
+      "org": "Total Quality Logistics",
+      "where": "Memphis, TN",
+      "dates": "Sep 2024 – Mar 2025",
+      "summary": "Managed 7 client accounts and about 100 deliveries a week; negotiated carrier rates and contracts."
+    },
+    {
+      "role": "Software Support Representative (Help Desk)",
+      "org": "TaxSlayer Pro",
+      "where": "Remote",
+      "dates": "Nov 2023 – Apr 2024",
+      "summary": "Tier 1 support using Active Directory and RDP; diagnosed software, account and network issues."
+    },
+    {
+      "role": "Customer Service Representative (Technical Support)",
+      "org": "Maximus",
+      "where": "Jacksonville, FL",
+      "dates": "Sep 2022 – Nov 2023",
+      "summary": "Technical support on a Department of Defense contract; improved first-call resolution under strict data-security protocols."
+    },
+    {
+      "role": "Insurance Qualifier / Support Specialist",
+      "org": "Q3M Insurance Solutions",
+      "where": "Jacksonville, FL",
+      "dates": "Jan 2022 – Sep 2022",
+      "summary": "Inbound and outbound calls, help desk tickets and client records."
+    }
+  ],
+  "education": [
+    {
+      "school": "Western Governors University",
+      "program": "B.S. Cybersecurity and Information Assurance",
+      "status": "In progress (since June 2023)"
+    }
+  ],
+  "certifications": [
+    "CompTIA A+",
+    "CompTIA Network+",
+    "CompTIA Security+",
+    "CompTIA Project+",
+    "ITIL"
+  ],
+  "theme": {
+    "accent": "#2563eb",
+    "accentDark": "#60a5fa"
+  },
+  "modules": {
+    "hologram": true,
+    "games": true,
+    "alerts": true
+  },
+  "hologram": {
+    "color": "hologram/color.png",
+    "depth": "hologram/depth.png",
+    "tint": "#5ee7ff",
+    "depthScale": 0.6
+  },
+  "alerts": {
+    "homeDays": 365,
+    "workDays": 60,
+    "max": 40
+  }
+}

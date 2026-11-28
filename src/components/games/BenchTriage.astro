@@ -1,0 +1,269 @@
+---
+// Bench Triage engine: diagnosis cases with a bench-time budget.
+// Content comes from site/games/bench-triage.json (validated in src/lib/games.ts).
+import type { BenchTriage } from '../../lib/games';
+interface Props { game: BenchTriage }
+const { game } = Astro.props;
+---
+<section class="card bt" data-bt>
+  <script type="application/json" data-bt-content set:html={JSON.stringify(game).replaceAll('<', '\\u003c')} />
+
+  <!-- start screen -->
+  <div class="bt-screen" data-screen="start">
+    <p class="bt-kicker">Game</p>
+    <h1 class="bt-title">{game.title}</h1>
+    <p class="bt-tagline">{game.tagline}</p>
+    <p class="muted">{game.intro}</p>
+    <ul class="bt-rules">
+      <li><strong>Correct call:</strong> 100 points</li>
+      <li><strong>Bench time left over:</strong> up to 50 bonus</li>
+      <li><strong>Call made without the key test:</strong> no time bonus and −40 (lucky guess)</li>
+    </ul>
+    <p class="muted" data-best hidden></p>
+    <button class="btn primary" type="button" data-start>Start shift ({game.casesPerShift} cases)</button>
+  </div>
+
+  <!-- case screen -->
+  <div class="bt-screen" data-screen="case" hidden>
+    <div class="bt-top">
+      <span class="bt-progress" data-progress></span>
+      <span class="bt-score" data-score></span>
+    </div>
+    <div class="bt-ticket">
+      <span class="chip bt-cat" data-category></span>
+      <h2 data-device></h2>
+      <p class="bt-intake"><span class="muted">Customer says:</span> <span data-intake></span></p>
+    </div>
+    <div class="bt-clock" aria-hidden="true"><div class="bt-clock-bar" data-clockbar></div></div>
+    <p class="bt-clock-text" data-clocktext></p>
+
+    <div class="bt-cols">
+      <div>
+        <h3>Run a test</h3>
+        <div class="bt-tests" data-tests></div>
+        <button class="btn primary bt-call" type="button" data-callbtn>Make the call →</button>
+      </div>
+      <div>
+        <h3>Bench notes</h3>
+        <ol class="bt-notes" data-notes aria-live="polite"><li class="muted bt-empty">No tests run yet.</li></ol>
+      </div>
+    </div>
+
+    <form class="bt-diag" data-diag hidden>
+      <h3>What's the cause, or the right call?</h3>
+      <div data-options></div>
+      <button class="btn primary" type="submit">Lock it in</button>
+    </form>
+
+    <div class="bt-debrief" data-debrief hidden aria-live="polite">
+      <p class="bt-verdict" data-verdict></p>
+      <p data-debrief-text></p>
+      <p class="bt-lesson"><strong>Bench lesson:</strong> <span data-lesson></span></p>
+      <p class="bt-points" data-points></p>
+      <button class="btn primary" type="button" data-next>Next case →</button>
+    </div>
+  </div>
+
+  <!-- end screen -->
+  <div class="bt-screen" data-screen="end" hidden>
+    <p class="bt-kicker">Shift over</p>
+    <h1 class="bt-title" data-final></h1>
+    <p class="bt-rank" data-rank></p>
+    <ol class="bt-summary" data-summary></ol>
+    <p class="muted" data-best-end></p>
+    <button class="btn primary" type="button" data-again>Play another shift</button>
+  </div>
+</section>
+
+<style is:global>
+  /* global: the script creates elements that scoped styles can't reach; every class is bt- prefixed */
+  .bt { max-width: 860px; margin: 0 auto 20px; }
+  .bt-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .bt-title { margin: 4px 0 6px; font-size: clamp(26px, 4vw, 34px); letter-spacing: -0.02em; }
+  .bt-tagline { margin: 0 0 10px; font-weight: 600; }
+  .bt-rules { padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .bt-top { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .bt-ticket { margin: 10px 0 12px; padding: 14px 16px; border-radius: 12px; background: var(--panel-2); border: 1px dashed var(--line); }
+  .bt-ticket h2 { margin: 8px 0 4px; font-size: 20px; }
+  .bt-intake { margin: 0; }
+  .bt-cat { font-size: 12px; padding: 3px 10px; }
+  .bt-clock { height: 8px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+  .bt-clock-bar { height: 100%; background: var(--accent); width: 100%; transition: width .4s ease, background-color .4s; }
+  .bt-clock-bar.low { background: #e5484d; }
+  .bt-clock-text { margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
+  .bt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .bt h3 { margin: 0 0 8px; font-size: 15px; }
+  .bt-tests { display: flex; flex-direction: column; gap: 8px; }
+  .bt-test { display: flex; justify-content: space-between; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  .bt-test:hover:not(:disabled) { border-color: var(--accent); }
+  .bt-test:disabled { opacity: .45; cursor: not-allowed; }
+  .bt-test .min { color: var(--muted); white-space: nowrap; font-weight: 600; }
+  .bt-test.done { opacity: .6; }
+  .bt-call { margin-top: 12px; }
+  .bt-notes { margin: 0; padding-left: 20px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .bt-notes li strong { display: block; }
+  .bt-empty { list-style: none; margin-left: -20px; }
+  .bt-diag { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .bt-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+  .bt-opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .bt-opt input { margin-top: 3px; accent-color: var(--accent); }
+  .bt-debrief { margin-top: 18px; padding: 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+  .bt-verdict { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+  .bt-verdict.right { color: #30a46c; }
+  .bt-verdict.wrong { color: #e5484d; }
+  .bt-lesson { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; font-size: 14px; }
+  .bt-points { font-weight: 600; font-size: 14px; color: var(--muted); }
+  .bt-rank { font-size: 18px; font-weight: 700; color: var(--accent); margin: 0 0 12px; }
+  .bt-summary { padding-left: 20px; font-size: 14px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .bt-cols { grid-template-columns: 1fr; }
+    .bt-cols > div:last-child { order: -1; } /* notes above tests so results stay in view */
+  }
+</style>
+
+<script>
+  type Test = { id: string; label: string; minutes: number; result: string; key: boolean };
+  type Case = { id: string; device: string; category: string; intake: string; clock: number; tests: Test[];
+    diagnoses: { label: string; correct: boolean }[]; debrief: string; lesson: string };
+  type Game = { title: string; casesPerShift: number; cases: Case[] };
+
+  const root = document.querySelector<HTMLElement>('[data-bt]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const game: Game = JSON.parse(root.querySelector('[data-bt-content]')!.textContent!);
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const BEST_KEY = 'bench-triage-best';
+    const readBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
+    const writeBest = (v: number) => { try { localStorage.setItem(BEST_KEY, String(v)); } catch {} };
+
+    const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const show = (name: string) => root.querySelectorAll<HTMLElement>('[data-screen]').forEach((s) => (s.hidden = s.dataset.screen !== name));
+
+    let shift: Case[] = [], idx = 0, total = 0, results: { device: string; pts: number; right: boolean }[] = [];
+    let cur: Case, left = 0, ran = new Set<string>();
+
+    const best = readBest();
+    if (best) { const b = $('[data-best]'); b.hidden = false; b.textContent = `Your best shift: ${best} points.`; }
+
+    $('[data-start]').addEventListener('click', start);
+    $('[data-again]').addEventListener('click', start);
+    $('[data-callbtn]').addEventListener('click', openDiag);
+    $('[data-next]').addEventListener('click', () => (++idx < shift.length ? loadCase() : end()));
+    $<HTMLFormElement>('[data-diag]').addEventListener('submit', (e) => { e.preventDefault(); lockIn(); });
+
+    function start() {
+      shift = shuffle(game.cases).slice(0, Math.min(game.casesPerShift, game.cases.length));
+      idx = 0; total = 0; results = [];
+      show('case'); loadCase();
+    }
+
+    function loadCase() {
+      cur = shift[idx]; left = cur.clock; ran = new Set();
+      $('[data-progress]').textContent = `Case ${idx + 1} of ${shift.length}`;
+      $('[data-score]').textContent = `${total} pts`;
+      $('[data-category]').textContent = cur.category;
+      $('[data-device]').textContent = cur.device;
+      $('[data-intake]').textContent = cur.intake;
+      $('[data-notes]').innerHTML = '<li class="muted bt-empty">No tests run yet.</li>';
+      $('[data-diag]').hidden = true; $('[data-debrief]').hidden = true; $('[data-callbtn]').hidden = false;
+      const box = $('[data-tests]'); box.innerHTML = '';
+      for (const t of cur.tests) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'bt-test'; b.dataset.id = t.id;
+        b.innerHTML = `<span></span><span class="min">${t.minutes} min</span>`;
+        b.firstElementChild!.textContent = t.label;
+        b.addEventListener('click', () => runTest(t, b));
+        box.appendChild(b);
+      }
+      updateClock();
+      $('[data-device]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function runTest(t: Test, b: HTMLButtonElement) {
+      if (ran.has(t.id) || t.minutes > left) return;
+      ran.add(t.id); left -= t.minutes;
+      b.classList.add('done'); b.disabled = true;
+      const notes = $('[data-notes]');
+      notes.querySelector('.bt-empty')?.remove();
+      const li = document.createElement('li');
+      const s = document.createElement('strong'); s.textContent = t.label;
+      li.append(s, document.createTextNode(t.result));
+      notes.appendChild(li);
+      updateClock();
+    }
+
+    function updateClock() {
+      const pct = (left / cur.clock) * 100;
+      const bar = $('[data-clockbar]');
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle('low', pct <= 25);
+      $('[data-clocktext]').textContent = `${left} of ${cur.clock} bench minutes left`;
+      root.querySelectorAll<HTMLButtonElement>('.bt-test:not(.done)').forEach((b) => {
+        const t = cur.tests.find((x) => x.id === b.dataset.id)!;
+        b.disabled = t.minutes > left;
+      });
+    }
+
+    function openDiag() {
+      root.querySelectorAll<HTMLButtonElement>('.bt-test').forEach((b) => (b.disabled = true));
+      $('[data-callbtn]').hidden = true;
+      const box = $('[data-options]'); box.innerHTML = '';
+      shuffle(cur.diagnoses.map((d, i) => ({ ...d, i }))).forEach((d, n) => {
+        const label = document.createElement('label'); label.className = 'bt-opt';
+        const input = document.createElement('input'); input.type = 'radio'; input.name = 'diag'; input.value = String(d.i); input.required = true;
+        if (n === 0) input.autofocus = true;
+        const span = document.createElement('span'); span.textContent = d.label;
+        label.append(input, span); box.appendChild(label);
+      });
+      $('[data-diag]').hidden = false;
+      $('[data-diag]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function lockIn() {
+      const picked = root.querySelector<HTMLInputElement>('input[name="diag"]:checked');
+      if (!picked) return;
+      const right = cur.diagnoses[Number(picked.value)].correct;
+      const usedKey = cur.tests.some((t) => t.key && ran.has(t.id));
+      const bonus = right && usedKey ? Math.round((50 * left) / cur.clock) : 0;
+      const penalty = right && !usedKey ? 40 : 0;
+      const pts = right ? 100 + bonus - penalty : 0;
+      total += pts; results.push({ device: cur.device, pts, right });
+
+      $('[data-diag]').hidden = true;
+      const v = $('[data-verdict]');
+      v.className = `bt-verdict ${right ? 'right' : 'wrong'}`;
+      v.textContent = right ? (usedKey ? 'Right call.' : 'Right call, but a lucky guess.') : `Not quite. It was: ${cur.diagnoses.find((d) => d.correct)!.label}.`;
+      $('[data-debrief-text]').textContent = cur.debrief;
+      $('[data-lesson]').textContent = cur.lesson;
+      $('[data-points]').textContent = right
+        ? (penalty ? `+100 correct · −${penalty} no key test, no time bonus = ${pts} points` : `+100 correct · +${bonus} time left = ${pts} points`)
+        : '0 points';
+      $('[data-next]').textContent = idx + 1 < shift.length ? 'Next case →' : 'See results →';
+      $('[data-score]').textContent = `${total} pts`;
+      $('[data-debrief]').hidden = false;
+      $('[data-debrief]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function end() {
+      const max = shift.length * 150;
+      const pct = total / max;
+      const rank = pct >= 0.85 ? 'Bench Lead' : pct >= 0.7 ? 'Senior Tech' : pct >= 0.5 ? 'Tech' : pct >= 0.3 ? 'Apprentice' : 'First Day';
+      $('[data-final]').textContent = `${total} points`;
+      $('[data-rank]').textContent = rank;
+      const list = $('[data-summary]'); list.innerHTML = '';
+      for (const r of results) {
+        const li = document.createElement('li');
+        li.textContent = `${r.device}: ${r.right ? `${r.pts} pts` : 'missed'}`;
+        list.appendChild(li);
+      }
+      const prev = readBest();
+      if (total > prev) writeBest(total);
+      $('[data-best-end]').textContent = total > prev ? (prev ? `New best (old best ${prev}).` : 'First shift on record.') : `Your best: ${prev}.`;
+      show('end');
+      root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }
+</script>

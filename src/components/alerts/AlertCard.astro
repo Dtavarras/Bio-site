@@ -1,0 +1,46 @@
+---
+import type { Alert } from '../../lib/alerts';
+interface Props { alert: Alert }
+const { alert: a } = Astro.props;
+const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<article class="al-card" id={a.cve} data-group={a.group}>
+  <div class="al-meta">
+    <span class="al-group">{a.group}</span>
+    <span>Added {fmt(a.dateAdded)}</span>
+    {a.ransomware && <span class="al-badge danger">Used by ransomware</span>}
+    {a.endOfLife && <span class="al-badge warn">May get no more fixes</span>}
+  </div>
+  <h3>{a.headline}</h3>
+  <p class="al-means">{a.means}</p>
+  <p class="al-action"><strong>What to do:</strong> {a.action}</p>
+  <details class="al-tech">
+    <summary>Details for techs</summary>
+    <dl>
+      <dt>CVE</dt><dd><a href={`https://nvd.nist.gov/vuln/detail/${a.cve}`} target="_blank" rel="noopener">{a.cve} ↗</a></dd>
+      <dt>Product</dt><dd>{a.tech.vendor} {a.tech.product}</dd>
+      <dt>CISA name</dt><dd>{a.tech.name}</dd>
+      <dt>Description</dt><dd>{a.tech.description}</dd>
+      <dt>Required action</dt><dd>{a.tech.required}</dd>
+      <dt>Federal deadline</dt><dd>{fmt(a.tech.due)} <span class="muted">(US federal agencies; a good target for everyone)</span></dd>
+    </dl>
+  </details>
+</article>
+
+<style is:global>
+  .al-card { scroll-margin-top: 72px; padding: 16px 18px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); }
+  .al-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; color: var(--muted); }
+  .al-group { font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+  .al-badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .al-badge.danger { background: color-mix(in srgb, #e5484d 18%, transparent); color: #e5484d; }
+  .al-badge.warn { background: color-mix(in srgb, #f5a524 20%, transparent); color: #b7791f; }
+  .al-card h3 { margin: 8px 0 6px; font-size: 17px; line-height: 1.35; }
+  .al-means { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+  .al-action { margin: 0; font-size: 14px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; }
+  .al-tech { margin-top: 10px; font-size: 13px; }
+  .al-tech summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  .al-tech dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0 0; }
+  .al-tech dt { color: var(--muted); }
+  .al-tech dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 640px) { .al-tech dl { grid-template-columns: 1fr; } .al-tech dd { margin-bottom: 6px; } }
+</style>
