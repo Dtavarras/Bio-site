@@ -105,8 +105,10 @@
     "ITIL"
   ],
   "theme": {
-    "accent": "#2563eb",
-    "accentDark": "#60a5fa"
+    "accent": "#3d5bf5",
+    "accentDark": "#6d9bff",
+    "accent2": "#8b3dff",
+    "accent2Dark": "#b06bff"
   },
   "modules": {
     "hologram": true,
@@ -116,12 +118,16 @@
   "hologram": {
     "color": "hologram/color.png",
     "depth": "hologram/depth.png",
-    "tint": "#5ee7ff",
+    "tint": "#4da3ff",
     "depthScale": 0.6
   },
   "alerts": {
     "homeDays": 365,
     "workDays": 60,
     "max": 40
+  },
+  "brand": {
+    "subtitle": "Tech · Repair · Security",
+    "motto": "Build · Learn · Improve"
   }
 }

@@ -1,10 +1,14 @@
 ---
 import type { Project } from '../lib/config';
+import Icon from './Icon.astro';
 interface Props { project: Project; showDetails?: boolean }
 const { project: p, showDetails = false } = Astro.props;
 ---
-<article class="project" id={p.slug}>
-  {p.status && <span class="status">{p.status}</span>}
+<article class="project" id={p.slug} style={p.color ? `--pc:${p.color}` : undefined}>
+  <div class="project-top">
+    <span class="project-icon"><Icon name={p.icon} size={28} /></span>
+    {p.status && <span class="tag-chip" style={p.color ? `--chip:${p.color}` : undefined}>{p.status}</span>}
+  </div>
   <h3>{p.title}</h3>
   <p>{p.summary}</p>
   {showDetails && p.details.length > 0 && (

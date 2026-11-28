@@ -10,8 +10,11 @@ const depthUrl = url(h.depth);
 ---
 <div class:list={['holo', variant]} data-holo data-color={colorUrl} data-depth={depthUrl} data-tint={h.tint} data-depth-scale={h.depthScale}>
   <img class="holo-fallback" src={colorUrl} alt={site.profile.photoAlt ?? site.profile.name} width="80" height="80" />
+  {variant === 'stage' && (
+    <div class="holo-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+  )}
   <canvas class="holo-canvas" aria-hidden="true"></canvas>
-  <div class="holo-base" aria-hidden="true"></div>
+  {variant === 'card' && <div class="holo-base" aria-hidden="true"></div>}
 </div>
 
 <style define:vars={{ tint: h.tint }}>
@@ -39,23 +42,25 @@ const depthUrl = url(h.depth);
     .holo-fallback { width: 170px; height: 170px; }
   }
 
-  /* stage: the big centered hologram on the home page, with glowing side arcs */
-  .holo.stage { flex: none; width: 100%; height: 400px; border-radius: 22px; }
-  .holo.stage .holo-fallback { width: 260px; height: 260px; top: 30px; }
-  .holo.stage .holo-base { width: 200px; height: 26px; }
-  .holo.stage::before, .holo.stage::after {
-    content: ''; position: absolute; top: 8%; bottom: 14%; width: 70%; border-radius: 50%;
-    border: 2px solid transparent; pointer-events: none; opacity: .55;
-    filter: drop-shadow(0 0 6px var(--tint));
-    animation: holo-arc 4s ease-in-out infinite;
+  /* stage: the big centered hologram on the home page. The frame comes from the page;
+     the stage itself is transparent, with concentric blue-to-purple rings behind the head. */
+  .holo.stage { flex: none; width: 100%; height: 400px; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+  .holo.stage .holo-canvas { inset: 0; height: 100%; }
+  .holo.stage .holo-fallback { width: 250px; height: 250px; top: 40px; }
+  .holo-rings { position: absolute; inset: 0; pointer-events: none; }
+  .holo-rings span {
+    position: absolute; left: 50%; top: 45%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+    border: 2px solid transparent; border-left-color: var(--tint); border-right-color: var(--accent2, #a855f7);
+    filter: drop-shadow(0 0 6px var(--tint)); opacity: .5; animation: holo-ring 5s ease-in-out infinite;
   }
-  .holo.stage::before { left: 5%; border-left-color: var(--tint); }
-  .holo.stage::after { right: 5%; border-right-color: var(--tint); animation-delay: -2s; }
-  @keyframes holo-arc { 0%, 100% { opacity: .35; } 50% { opacity: .75; } }
-  @media (prefers-reduced-motion: reduce) { .holo.stage::before, .holo.stage::after { animation: none; } }
+  .holo-rings span:nth-child(1) { height: 70%; opacity: .35; }
+  .holo-rings span:nth-child(2) { height: 86%; animation-delay: -1.6s; border-width: 3px; }
+  .holo-rings span:nth-child(3) { height: 102%; opacity: .3; animation-delay: -3.2s; border-top-color: color-mix(in srgb, var(--tint) 25%, transparent); }
+  @keyframes holo-ring { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { .holo-rings span { animation: none; } }
   @media (max-width: 640px) {
-    .holo.stage { width: 100%; height: 320px; }
-    .holo.stage .holo-fallback { width: 200px; height: 200px; }
+    .holo.stage { height: 300px; }
+    .holo.stage .holo-fallback { width: 190px; height: 190px; }
   }
 </style>
 
