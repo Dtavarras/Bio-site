@@ -8,8 +8,9 @@ interface Props {
   title?: string;
   description?: string;
   current?: 'home' | 'projects' | 'games' | 'alerts';
+  wide?: boolean;
 }
-const { title, description, current = 'home' } = Astro.props;
+const { title, description, current = 'home', wide = false } = Astro.props;
 const pageTitle = title ? `${title} — ${site.profile.name}` : site.meta.title;
 const pageDesc = description ?? site.meta.description;
 const initials = site.profile.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 3);
@@ -50,7 +51,7 @@ const accentDark = site.theme.accentDark ?? site.theme.accent;
   </head>
   <body>
     <header class="nav">
-      <div class="container nav-inner">
+      <div class:list={['container', 'nav-inner', { wide }]}>
         <a class="brand" href={url('')}>
           <span class="brand-full">{site.profile.name}</span><span class="brand-short" aria-hidden="true">{initials}</span>
         </a>
@@ -64,11 +65,11 @@ const accentDark = site.theme.accentDark ?? site.theme.accent;
       </div>
     </header>
 
-    <main class="container">
+    <main class:list={['container', { wide }]}>
       <slot />
     </main>
 
-    <footer class="footer container">
+    <footer class:list={['footer', 'container', { wide }]}>
       © {new Date().getFullYear()} {site.profile.name}
     </footer>
 

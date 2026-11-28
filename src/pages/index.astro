@@ -1,99 +1,189 @@
 ---
+// Home: three-column dashboard. News | hologram + (games, bio) | projects.
+// Tablet: center block on top, news and projects side by side. Phone: one column.
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Hologram from '../components/Hologram.astro';
+import EmailButton from '../components/EmailButton.astro';
 import { site, projects, url } from '../lib/config';
 import { games } from '../lib/games';
 import { alerts } from '../lib/alerts';
-const latest = alerts?.home.slice(0, 3) ?? [];
+
+const { profile, contact } = site;
+const news = alerts?.home.slice(0, 6) ?? [];
 const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-const featured = projects.filter((p) => p.featured);
-const shown = featured.length ? featured : projects.slice(0, 2);
+const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+const hasNews = news.length > 0;
+const hasGames = games.length > 0;
 ---
-<Base current="home">
-  <Hero />
+<Base current="home" wide>
+  <div class:list={['dash', { 'no-news': !hasNews }]}>
 
-  {shown.length > 0 && (
-    <section class="card fade-up">
+    {hasNews && (
+      <section class="card col-news">
+        <div class="section-head">
+          <h2>Security news</h2>
+          <a href={url('alerts/')}>All →</a>
+        </div>
+        <p class="muted col-sub">Flaws attackers are using right now, in plain English.</p>
+        <ul class="news">
+          {news.map((x) => (
+            <li>
+              <a href={url(`alerts/#${x.cve}`)}>
+                <span class="news-meta"><span class="news-group">{x.group}</span> · {fmt(x.dateAdded)}{x.ransomware && <span class="news-flag"> · ransomware</span>}</span>
+                <span class="news-title">{x.headline}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <div class="col-center">
+      <section class="stage">
+        {site.modules.hologram ? <Hologram variant="stage" /> : null}
+        <div class="nameplate">
+          <h1>{profile.name}</h1>
+          <p class="tagline">{profile.tagline}</p>
+        </div>
+      </section>
+
+      <div class:list={['center-row', { 'no-games': !hasGames }]}>
+        {hasGames && (
+          <section class="card col-games">
+            <h2>Play</h2>
+            <ul class="game-links">
+              {games.map((g) => (
+                <li>
+                  <a href={url(`games/${g.slug}/`)}>
+                    <strong>{g.title}</strong>
+                    <span>{g.blurb}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section class="card col-bio">
+          <h2>Bio</h2>
+          <p class="about">{profile.about}</p>
+          <div class="buttons">
+            {contact.email && <EmailButton email={contact.email} primary />}
+            {contact.links.map((l) => <a class="btn" href={l.url} target="_blank" rel="noopener">{l.label}</a>)}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card col-projects">
       <div class="section-head">
-        <h2>Featured projects</h2>
-        <a href={url('projects/')}>All projects →</a>
+        <h2>Projects</h2>
+        <a href={url('projects/')}>Details →</a>
       </div>
-      <div class="project-grid">
-        {shown.map((p) => <ProjectCard project={p} />)}
-      </div>
-    </section>
-  )}
-
-  {games.length > 0 && (
-    <section class="card fade-up play-card">
-      <div>
-        <h2>Play: {games[0].title}</h2>
-        <p class="muted">{games[0].blurb}</p>
-      </div>
-      <a class="btn primary" href={url(`games/${games[0].slug}/`)}>Start a shift →</a>
-    </section>
-  )}
-
-  {latest.length > 0 && (
-    <section class="card fade-up">
-      <div class="section-head">
-        <h2>Latest security alerts</h2>
-        <a href={url('alerts/')}>All alerts →</a>
-      </div>
-      <ul class="latest-alerts">
-        {latest.map((x) => (
-          <li><span class="muted">{fmt(x.dateAdded)}</span> <a href={url(`alerts/#${x.cve}`)}>{x.headline}</a></li>
+      <ul class="proj">
+        {ordered.map((p) => (
+          <li>
+            <a href={url(`projects/#${p.slug}`)}>
+              {p.status && <span class="proj-status">{p.status}</span>}
+              <strong>{p.title}</strong>
+              <span class="proj-sum">{p.summary}</span>
+            </a>
+          </li>
         ))}
       </ul>
     </section>
-  )}
+  </div>
 
-  {site.skills.length > 0 && (
-    <section class="card fade-up">
-      <h2>Skills & tools</h2>
-      <ul class="chips">{site.skills.map((s) => <li class="chip">{s}</li>)}</ul>
-    </section>
-  )}
+  <div class="below">
+    {site.skills.length > 0 && (
+      <section class="card fade-up">
+        <h2>Skills & tools</h2>
+        <ul class="chips">{site.skills.map((s) => <li class="chip">{s}</li>)}</ul>
+      </section>
+    )}
 
-  {site.experience.length > 0 && (
-    <section class="card fade-up">
-      <h2>Experience</h2>
-      <div class="timeline">
-        {site.experience.map((x) => (
-          <div class="t-item">
-            <div class="t-head">
-              <span>{x.role} — {x.org}{x.where && ` (${x.where})`}</span>
-              <span class="t-dates">{x.dates}</span>
+    {site.experience.length > 0 && (
+      <section class="card fade-up">
+        <h2>Experience</h2>
+        <div class="timeline">
+          {site.experience.map((x) => (
+            <div class="t-item">
+              <div class="t-head">
+                <span>{x.role} — {x.org}{x.where && ` (${x.where})`}</span>
+                <span class="t-dates">{x.dates}</span>
+              </div>
+              <div class="t-body">{x.summary}</div>
             </div>
-            <div class="t-body">{x.summary}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+          ))}
+        </div>
+      </section>
+    )}
 
-  {(site.certifications.length > 0 || site.education.length > 0) && (
-    <section class="card fade-up">
-      <h2>Certifications & education</h2>
-      {site.certifications.length > 0 && (
-        <ul class="chips">{site.certifications.map((c) => <li class="chip">{c}</li>)}</ul>
-      )}
-      {site.education.map((e) => (
-        <p class="muted">{e.program} — {e.school} · {e.status}</p>
-      ))}
-    </section>
-  )}
+    {(site.certifications.length > 0 || site.education.length > 0) && (
+      <section class="card fade-up">
+        <h2>Certifications & education</h2>
+        {site.certifications.length > 0 && (
+          <ul class="chips">{site.certifications.map((c) => <li class="chip">{c}</li>)}</ul>
+        )}
+        {site.education.map((e) => (
+          <p class="muted">{e.program} — {e.school} · {e.status}</p>
+        ))}
+      </section>
+    )}
+  </div>
 </Base>
 
 <style>
-  .play-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .play-card h2 { margin-bottom: 4px; }
-  .play-card p { margin: 0; }
-  .latest-alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .latest-alerts li { display: flex; gap: 12px; align-items: baseline; }
-  .latest-alerts .muted { flex: 0 0 52px; }
-  .latest-alerts a { color: var(--text); text-decoration: none; font-weight: 600; }
-  .latest-alerts a:hover { color: var(--accent); }
+  /* ---------- layout ---------- */
+  .dash {
+    display: grid; gap: 20px; align-items: start; margin-bottom: 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-areas: 'news center projects';
+  }
+  .dash.no-news { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: 'center projects'; }
+  .col-news { grid-area: news; }
+  .col-center { grid-area: center; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .col-projects { grid-area: projects; }
+  .dash .card { margin-bottom: 0; }
+  .center-row { display: grid; gap: 20px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .center-row.no-games { grid-template-columns: 1fr; }
+  .below { max-width: var(--maxw); margin: 0 auto; }
+
+  @media (max-width: 1000px) {
+    .dash, .dash.no-news { grid-template-columns: 1fr 1fr; grid-template-areas: 'center center' 'news projects'; }
+    .dash.no-news { grid-template-areas: 'center center' 'projects projects'; }
+  }
+  @media (max-width: 640px) {
+    .dash, .dash.no-news { grid-template-columns: 1fr; grid-template-areas: 'center' 'news' 'projects'; }
+    .center-row { grid-template-columns: 1fr; }
+    .col-bio { order: -1; } /* bio before games on phones */
+  }
+
+  /* ---------- center ---------- */
+  .stage { display: flex; flex-direction: column; align-items: center; }
+  .nameplate { text-align: center; margin-top: 14px; }
+  .nameplate h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; line-height: 1.1; }
+  .tagline { margin: 6px 0 0; color: var(--accent); font-weight: 600; }
+  .col-bio h2, .col-games h2 { font-size: 16px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px; }
+  .about { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+
+  .game-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .game-links a { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: var(--panel-2);
+    border: 1px solid var(--line); text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
+  .game-links a:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .game-links span { font-size: 13px; color: var(--muted); }
+
+  /* ---------- side columns ---------- */
+  .col-news h2, .col-projects h2 { margin-bottom: 4px; }
+  .col-sub { margin: 0 0 12px; font-size: 13px; }
+  .news, .proj { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .news li + li, .proj li + li { border-top: 1px solid var(--line); }
+  .news a, .proj a { display: flex; flex-direction: column; gap: 3px; padding: 11px 0; text-decoration: none; color: var(--text); }
+  .news a:hover .news-title, .proj a:hover strong { color: var(--accent); }
+  .news-meta { font-size: 12px; color: var(--muted); }
+  .news-group { font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .news-flag { color: #e5484d; font-weight: 700; }
+  .news-title { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .proj-status { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+  .proj strong { font-size: 15px; }
+  .proj-sum { font-size: 13px; color: var(--muted); line-height: 1.45; }
 </style>
