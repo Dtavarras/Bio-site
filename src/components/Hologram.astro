@@ -1,6 +1,6 @@
 ---
 // Voxel hologram of the portrait. Data comes from tools/hologram/make_hologram.py.
-// Falls back to a tinted pixel image without WebGL; holds still for reduced motion.
+// Falls back to a tinted pixel image without WebGL. With reduced motion it only follows the pointer.
 import { site, url } from '../lib/config';
 interface Props { variant?: 'card' | 'stage' }
 const { variant = 'card' } = Astro.props;
@@ -173,41 +173,49 @@ const depthUrl = url(h.depth);
     resize();
     new ResizeObserver(resize).observe(canvas);
 
+    // Reduced motion: no motion that plays on its own (sway, bob, glitch, flicker, moving scanlines),
+    // but the hologram still turns toward the pointer, because that motion is the visitor's own.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target = { x: 0, y: 0 };
     window.addEventListener('pointermove', (e) => {
       target.x = (e.clientX / innerWidth - 0.5) * 2;
       target.y = (e.clientY / innerHeight - 0.5) * 2;
+      if (still && visible) loop();
     }, { passive: true });
 
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let visible = true;
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !still) loop(); }).observe(root);
 
     let glitchUntil = 0, running = false;
     const t0 = performance.now();
-    function frame(now: number) {
-      const t = (now - t0) / 1000;
+    /** Draws one frame; returns true while the head is still turning toward its target. */
+    function frame(now: number): boolean {
+      const t = still ? 0 : (now - t0) / 1000;
       uniforms.uTime.value = t;
       if (!still && Math.random() < 0.006) glitchUntil = t + 0.12;
-      uniforms.uGlitch.value = t < glitchUntil ? (Math.random() - 0.5) * 2 : 0;
-      const sway = still ? 0.25 : Math.sin(t * 0.45) * 0.35;
-      group.rotation.y += (sway + target.x * 0.35 - group.rotation.y) * 0.06;
-      group.rotation.x += (target.y * 0.18 - group.rotation.x) * 0.06;
+      uniforms.uGlitch.value = !still && t < glitchUntil ? (Math.random() - 0.5) * 2 : 0;
+      const sway = still ? 0.2 : Math.sin(t * 0.45) * 0.35;
+      const dy = (sway + target.x * 0.35 - group.rotation.y) * 0.06;
+      const dx = (target.y * 0.18 - group.rotation.x) * 0.06;
+      group.rotation.y += dy;
+      group.rotation.x += dx;
       group.position.y = still ? 0 : Math.sin(t * 1.1) * 0.04;
       renderer.render(scene, camera);
+      return Math.abs(dy) + Math.abs(dx) > 0.0003;
     }
     function loop() {
       if (running) return;
       running = true;
       const tick = (now: number) => {
         if (!visible) { running = false; return; }
-        frame(now);
+        const turning = frame(now);
+        if (still && !turning) { running = false; return; } // settle, then sleep until the pointer moves
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }
 
-    if (still) { group.rotation.y = 0.25; frame(performance.now()); }
+    if (still) { group.rotation.y = 0.2; frame(performance.now()); }
     else loop();
     root.classList.add('ready');
   }
