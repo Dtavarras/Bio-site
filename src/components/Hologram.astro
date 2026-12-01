@@ -183,8 +183,11 @@ const depthUrl = url(h.depth);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const target = { x: 0, y: 0 };
     window.addEventListener('pointermove', (e) => {
-      target.x = (e.clientX / innerWidth - 0.5) * 2;
-      target.y = (e.clientY / innerHeight - 0.5) * 2;
+      // Measured from the hologram's own centre, so the head faces forward when the pointer is level with it.
+      const r = canvas.getBoundingClientRect();
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+      target.x = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2));
+      target.y = clamp((e.clientY - (r.top + r.height / 2)) / (innerHeight / 2));
       if (still && visible) loop();
     }, { passive: true });
 
@@ -199,7 +202,7 @@ const depthUrl = url(h.depth);
       uniforms.uTime.value = t;
       if (!still && Math.random() < 0.006) glitchUntil = t + 0.12;
       uniforms.uGlitch.value = !still && t < glitchUntil ? (Math.random() - 0.5) * 2 : 0;
-      const sway = still ? 0.2 : Math.sin(t * 0.45) * 0.35;
+      const sway = still ? 0 : Math.sin(t * 0.45) * 0.35;
       const dy = (sway + target.x * 0.35 - group.rotation.y) * 0.06;
       const dx = (target.y * 0.18 - group.rotation.x) * 0.06;
       group.rotation.y += dy;
@@ -220,7 +223,7 @@ const depthUrl = url(h.depth);
       requestAnimationFrame(tick);
     }
 
-    if (still) { group.rotation.y = 0.2; frame(performance.now()); }
+    if (still) frame(performance.now());
     else loop();
     root.classList.add('ready');
   }
