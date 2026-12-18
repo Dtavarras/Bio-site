@@ -4,7 +4,7 @@
 
 **Live: [dtavarras.github.io/Bio-site](https://dtavarras.github.io/Bio-site/)**
 
-Electronics repair technician and cybersecurity student (WGU; CompTIA A+, Network+, Security+, Project+, ITIL).
+Electronics repair technician and cybersecurity student (WGU; CompTIA A+, Network+, Security+, ITIL).
 This is my portfolio. It's also a small site engine I can reuse to build sites for other people.
 
 ![Home page](docs/screenshots/home.webp)
