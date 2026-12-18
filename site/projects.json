@@ -2,10 +2,10 @@
   {
     "slug": "starnet",
     "title": "StarNet — AI Development Team",
-    "summary": "A team of 11 AI agents I run like an engineering manager. It builds TTB and The Wick under rules I write, and nothing ships without my approval.",
+    "summary": "A team of 9 AI agents I run like an engineering manager. It builds TTB and The Wick under rules I write; fixes reach my own code only after independent QA and the full test suite pass.",
     "details": [
       "Every task is written as a test: a case that must pass, a case that must fail, and the command that proves it.",
-      "An independent QA agent checks every change; I approve each fix before it reaches my own code.",
+      "An independent QA agent checks every change, and a fix reaches my own code only after the full test suite passes on my machine. I decide anything risky myself: accounts, payments, code signing and publishing.",
       "First ten days: 6 TTB releases and TTB's test checks grown from 32 to 95."
     ],
     "tags": [
@@ -45,7 +45,7 @@
     "title": "The Wick",
     "summary": "A dark fantasy idle RPG for mobile, built in Unity 6 with the core loop tuned before any monetization.",
     "details": [
-      "Engine-free, deterministic game core with 352 automated tests.",
+      "Engine-free, deterministic game core with 391 automated tests.",
       "A headless balance simulator plays the real game code to tune pacing and loot.",
       "Android beta build."
     ],
