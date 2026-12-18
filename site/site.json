@@ -126,6 +126,9 @@
     "workDays": 60,
     "max": 40
   },
+  "analytics": {
+    "goatcounter": "dtavarras"
+  },
   "brand": {
     "subtitle": "Tech · Repair · Security",
     "motto": "Build · Learn · Improve"

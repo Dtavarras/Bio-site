@@ -81,6 +81,13 @@ export const siteSchema = z.object({
       alerts: z.boolean().default(false),
     })
     .default({}),
+  // Visitor counts. goatcounter = the code chosen at goatcounter.com sign-up (the "name" in name.goatcounter.com).
+  // Leave the block out and no counter is added to the page.
+  analytics: z
+    .object({
+      goatcounter: z.string().regex(/^[a-z0-9-]+$/, 'just the code, e.g. "jane" for jane.goatcounter.com'),
+    })
+    .optional(),
 });
 
 export const projectSchema = z.object({

@@ -50,6 +50,9 @@ const themeVars = `:root{--accent-light:${site.theme.accent};--accent-dark:${acc
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
+    {site.analytics?.goatcounter && (
+      <script is:inline async data-goatcounter={`https://${site.analytics.goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js"></script>
+    )}
   </head>
   <body>
     <header class="nav">
